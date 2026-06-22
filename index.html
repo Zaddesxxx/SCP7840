@@ -523,23 +523,32 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
 
     <div class="page-title">SCP-7840 "Where the Stars Fall Silent"</div>
 
-    <h1>SCP-7840: The Place Where the Stars Fall Silent</h1>
-    <h2>Object Class: Keter</h2>
+    <table>
+        <thead>
+            <tr><th>Item #</th><th>Object Class</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>SCP-7840</td><td>Keter</td></tr>
+        </tbody>
+    </table>
 
     <hr>
 
     <h2>Special Containment Procedures</h2>
-    <blockquote>
-        <p>SCP-7840 cannot be directly contained or physically confined. Foundation operations are focused on censoring information about the anomaly and preventing civilian astronomy centers from detecting the coordinates affected by SCP-7840.</p>
-        <p>The “DEEP-EYE” algorithm, integrated into all observatories worldwide, masks the anomalies created by SCP-7840 in real time as a “cosmic dust cloud” or “lens flare.” Data from civilian satellites receiving these signals is automatically deleted or corrupted.</p>
-    </blockquote>
+
+    <p>SCP-7840 cannot be directly contained or physically confined. Foundation operations are focused on censoring information about the anomaly and preventing civilian astronomy centers from detecting the coordinates affected by SCP-7840.</p>
+
+    <p>The "DEEP-EYE" algorithm, integrated into all observatories worldwide, masks the anomalies created by SCP-7840 in real time as a "cosmic dust cloud" or "lens flare." Data from civilian satellites receiving these signals is automatically deleted or corrupted.</p>
 
     <hr>
 
     <h2>Description</h2>
-    <p>SCP-7840 is a continuously expanding region of “absolute silence and nothingness” located approximately 420 light-years from Earth, in the direction of the Capricornus constellation.</p>
+
+    <p>SCP-7840 is a continuously expanding region of "absolute silence and nothingness" located approximately 420 light-years from Earth, in the direction of the Capricornus constellation.</p>
+
     <p>Upon astronomical examination, all stars, planets, and cosmic radiation (including the Cosmic Microwave Background) within the area encompassed by SCP-7840 completely vanish. However, this is not a black hole; no gravitational distortion or Hawking radiation has been detected in the region. Matter and light do not pass through it; they are, in effect, erased from existence.</p>
-    <p>The primary anomalous aspect of SCP-7840 is the radio signals emanating from the region, which can only be detected by the Foundation’s High-Frequency Deep Space Listening Devices (HF-DSLD). These signals are not in a language the human brain can process; rather, they are sound waves that translate directly into the listener’s mind as “static hum and a profound sense of loneliness.”</p>
+
+    <p>The primary anomalous aspect of SCP-7840 is the radio signals emanating from the region, which can only be detected by the Foundation's High-Frequency Deep Space Listening Devices (HF-DSLD). These signals are not in a language the human brain can process; rather, they are sound waves that translate directly into the listener's mind as "static hum and a profound sense of loneliness."</p>
 
 </main>
 </div>
@@ -548,13 +557,5 @@ button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover
     <div id="footer-inner"></div>
 </footer>
 
-<script>
-function switchTab(idx) {
-    const nav = document.querySelectorAll('.tab-nav li');
-    const panels = document.querySelectorAll('.tab-panel');
-    nav.forEach((li, i) => li.classList.toggle('active', i === idx));
-    panels.forEach((p, i) => p.classList.toggle('active', i === idx));
-}
-</script>
 </body>
 </html>
