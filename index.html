@@ -1,561 +1,1330 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SCP-7840 — SCP Foundation</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Terminal</title>
+    
+    <meta name="description" content="The dark belongs to us, the light to humanity.">
+    <meta name="theme-color" content="#010101">
 
-<style>
-@import url(https://fonts.bunny.net/css?family=urbanist:400,400i,700,700i);
-@import url(https://fonts.bunny.net/css?family=dm-sans:400,400i,700,700i);
-@import url(https://fonts.bunny.net/css?family=martian-mono:400,700);
+    <style>
+        :root {
+            --color-bg: #010101;
+            --color-text: rgba(255, 255, 255, 0.9);
+            --color-text-muted: rgba(255, 255, 255, 0.5);
+            --color-primary: #cfa965;
+            --color-danger: #ff6666;
+            --color-success: #4CAF50;
+            --color-warning: #ffbd44;
+            
+            --glass-bg: rgba(10, 10, 10, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-blur: 20px;
+            
+            --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
 
-*, *::before, *::after { box-sizing: border-box; }
+        /* METİN SEÇİMİ VE KOPYALAMAYI ENGELLEME */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: var(--color-bg); overflow: hidden; position: relative;
+            display: flex; justify-content: center; align-items: center;
+            font-family: var(--font-main);
+            -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none;
+            color: var(--color-text);
+        }
 
-:root {
-    --header-title: "SCP FOUNDATION";
-    --header-subtitle: "Stars, Comets, Planets";
+        #logo {
+            position: absolute; width: 85vw; max-width: 900px; height: auto; aspect-ratio: 1/1;
+            z-index: 1; pointer-events: none; object-fit: contain;
+            filter: invert(1); transform-origin: center;
+            transition: opacity 0.05s ease-in-out; 
+            left: 50%; top: 50%; transform: translate(-50%, -50%);
+        }
 
-    --space-body-bg: url(https://scp-wiki.wdfiles.com/local--files/theme%3Aspace/spacebg.jpg);
-    --space-header-layer-0: url(https://scp-wiki.wdfiles.com/local--files/theme%3Aspace/Milky_way.jpg);
-    --space-header-layer-1: url(https://scp-wiki.wdfiles.com/local--files/theme%3Aspace/spacehead-layer1.png);
-    --space-footer-bg: url(https://scp-wiki.wdfiles.com/local--files/theme%3Aspace/spacefooter.png);
-    --space-logo: url(https://scp-wiki.wdfiles.com/local--files/theme%3Aspace/spacelogo.png);
+        #noiseCanvas, #glitchCanvas, .crt-lines {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+        }
+        
+        #noiseCanvas { z-index: 2; opacity: 0.25; transition: opacity 0.1s ease-in-out; }
+        #glitchCanvas { z-index: 3; opacity: 0; transition: opacity 0.3s ease-in; }
 
-    --space-blackhole: 0 0 0;
-    --space-void: 22 23 33;
-    --space-starlight: 255 255 255;
-    --space-planet: 92 222 236;
-    --space-nebula: 95 172 188;
-    --space-sun: 255 191 165;
-    --space-moon: 229 214 157;
+        .crt-lines {
+            z-index: 4;
+            background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 80%, rgba(0,0,0,0.1) 80%, rgba(0,0,0,0.1) 100%);
+            background-size: 100% 24px; animation: scanlinesMove 2s linear infinite;
+        }
+        @keyframes scanlinesMove { 0% { background-position: 0 0; } 100% { background-position: 0 24px; } }
 
-    --space-star-mask: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 348.4 429.4'%3E%3Cg data-name='Layer 2'%3E%3Cpath d='M348.4 186.2C191 207.6 193 219.6 174.3 429.5c-18.9-210-16.9-222-174.3-243.4C157.4 164.8 152.8 157.4 174.2 0c21.4 157.4 16.8 164.8 174.3 186.2Z' data-name='Layer 1' style='fill:%23231f20'/%3E%3C/g%3E%3C/svg%3E");
-    --space-constellation-mask: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 700 700'%3E%3Cpath d='M518 218.4c-9.5 0-18 4-24 10l-94.2-54.2c.6-2.3.6-4 .6-6.2a26 26 0 0 0-6.2-17.4l26.4-39.7A27.7 27.7 0 0 0 456.4 84c0-15.7-12.3-28-28-28s-28 12.3-28 28a26 26 0 0 0 6.2 17.4L380.2 141c-2.8-.5-5-1.1-7.8-1.1-15.7 0-28 12.3-28 28s12.3 28 28 28c7.3 0 14-2.8 19-7.3l94.7 54.3a41 41 0 0 0-1.1 9c0 6.2 1.6 11.8 4.4 16.2L391 363.4c-5-3.3-11.2-5-17.4-5-2.2 0-5 0-7.3.6l-29.6-58.8a29 29 0 0 0 8.4-20.2c0-15.7-12.4-28-28-28-15.7 0-28 12.3-28 28v2.2l-80.1 33a33.8 33.8 0 0 0-26.9-12.8 33.7 33.7 0 0 0-33.6 33.6 33.7 33.7 0 0 0 42 32.5l49.3 88.5c-4.5 5-7.3 11.7-7.3 19 0 15.7 12.3 28 28 28a27.7 27.7 0 0 0 26.3-37l65-48.7a33.3 33.3 0 0 0 20.7 7.3A33.7 33.7 0 0 0 406 392c0-6.2-1.7-11.8-4.5-16.2l98.6-95.2c5 3.3 11.2 5 17.3 5A33.7 33.7 0 0 0 551 252a33.2 33.2 0 0 0-33-33.6zM428.4 72.8a11.2 11.2 0 1 1 0 22.4 11.2 11.2 0 0 1 0-22.4zm-56 106.4a11.2 11.2 0 1 1 0-22.4 11.2 11.2 0 0 1 0 22.4zm-56 89.6a11.2 11.2 0 1 1 0 22.4 11.2 11.2 0 0 1 0-22.4zM165.2 336c0-9.5 7.3-16.8 16.8-16.8s16.8 7.3 16.8 16.8-7.3 16.8-16.8 16.8-16.8-7.3-16.8-16.8zm50.4 0c0-1.7 0-3.4-.6-4.5l80.1-33c5 6.1 12.9 10 21.3 10 1.7 0 2.8 0 4.5-.5l29.7 59.4a30.8 30.8 0 0 0-11.8 24.6c0 4.5 1.1 9 2.8 12.9l-64.4 48.7c-5-3.4-10.6-5.6-16.8-5.6-2.2 0-4 0-5.6.6L205.5 360a33.8 33.8 0 0 0 10.1-24.1zm44.8 151.2a11.2 11.2 0 1 1 0-22.4 11.2 11.2 0 0 1 0 22.4zm112-78.4c-9.5 0-16.8-7.3-16.8-16.8s7.3-16.8 16.8-16.8 16.8 7.3 16.8 16.8-7.3 16.8-16.8 16.8zm145.6-140c-9.5 0-16.8-7.3-16.8-16.8s7.3-16.8 16.8-16.8 16.8 7.3 16.8 16.8-7.3 16.8-16.8 16.8z'/%3E%3C/svg%3E");
-    --space-orbit-mask: url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 468.1 468.1'%3E%3Cpath d='M234 468.1c-8.2 0-16.6-.4-24.7-1.3a11 11 0 1 1 2.3-21.7 212.7 212.7 0 0 0 150-41.4 21 21 0 0 1-.7-5.6 28.5 28.5 0 0 1 35.6-27.5A212.4 212.4 0 0 0 213.9 22.8 11 11 0 0 1 211.8 1a232.5 232.5 0 0 1 187.8 67.5A232.5 232.5 0 0 1 468 234.2c0 58.2-21.5 114-60.5 157a11 11 0 0 1-14.5 1.7 6.5 6.5 0 0 0-10.3 5.3c0 1.3.4 2.4 1 3.5a11 11 0 0 1-2.4 14.3 234.6 234.6 0 0 1-147.2 52zm-76.7-13.5c-1.3 0-2.5-.2-3.8-.7A233.5 233.5 0 0 1 0 234.1C0 135 62.6 46.4 155.9 13.4a11 11 0 0 1 7.3 20.6A212.6 212.6 0 0 0 21.9 234 213 213 0 0 0 161 433.5a11 11 0 0 1-3.7 21.2z'/%3E%3Cpath d='M234 424.4A190.5 190.5 0 0 1 76.8 127a28.3 28.3 0 0 1 34.5-38.3 189.6 189.6 0 0 1 88-41.8 11 11 0 1 1 4 21.5c-30.9 5.7-59.5 20-82.8 41.3a11 11 0 0 1-13.8.8 6.6 6.6 0 0 0-8.7 9.7 11 11 0 0 1 .6 13.7A168.6 168.6 0 0 0 234 310.6a168.4 168.4 0 0 0 20.3-335.7 11 11 0 0 1 2.6-21.7 190.3 190.3 0 0 1-22.8 379.3z'/%3E%3Cpath d='M247.8 423.9a11 11 0 0 1-.8-21.9 169 169 0 0 0 155.5-168A169.2 169.2 0 0 0 234.1 65.7a168 168 0 0 0-106 37.5 28.4 28.4 0 0 1-35.4 39.4 167 167 0 0 0-27 91.6c0 78.9 53.5 146.4 130.3 164a11 11 0 1 1-5 21.4A190.8 190.8 0 0 1 81 121a11 11 0 0 1 17-.7c.8.8 2.4 2.2 5 2.2a6.6 6.6 0 0 0 3.7-11.9 11 11 0 0 1-1-17 189.8 189.8 0 0 1 131.7-49.8c50.2.8 97.2 21 132.4 56.8A189.2 189.2 0 0 1 424.4 234c0 48.3-18.1 94.3-51 129.6A189.6 189.6 0 0 1 247.8 424z'/%3E%3Cpath d='M234 332.5a98.6 98.6 0 0 1-27.5-193 28.5 28.5 0 0 1 55.1 0A98.7 98.7 0 0 1 313 293a99.3 99.3 0 0 1-49.6 35.2 11 11 0 0 1-6.5-21 76.7 76.7 0 0 0-7.6-148.1 11 11 0 0 1-8.7-12.4 6.6 6.6 0 1 0-13 .6 11 11 0 0 1-8.8 11.8A76.7 76.7 0 0 0 234 310.6a11 11 0 0 1 0 22z'/%3E%3Cpath d='M234 332.5a98.6 98.6 0 0 1-19.5-195 11 11 0 0 1 13 9.7 6.5 6.5 0 0 0 6.6 6c3.4 0 6.2-2.6 6.5-6a11 11 0 0 1 21.7-.6 11 11 0 0 1 12.2-2.3A98.6 98.6 0 0 1 234 332.5zm-24.2-171a76.7 76.7 0 1 0 55.8 2.8 10.9 10.9 0 0 1-5.7-5.8 28.3 28.3 0 0 1-25.8 16.5 28.3 28.3 0 0 1-24.3-13.6z'/%3E%3Cpath d='M234 175a28.3 28.3 0 0 1-28.4-28.4 28.5 28.5 0 1 1 28.5 28.4zm0-35a6.6 6.6 0 1 0 0 13.1 6.6 6.6 0 0 0 0-13zm155.4 286.6a28.3 28.3 0 0 1-28.5-28.5 28.5 28.5 0 1 1 28.5 28.5zm0-35a6.6 6.6 0 1 0 0 13.1 6.6 6.6 0 0 0 0-13.1ZM102.8 144.4a28.5 28.5 0 1 1 0-57 28.5 28.5 0 0 1 0 57zm0-35a6.6 6.6 0 1 0 0 13.1 6.6 6.6 0 0 0 0-13.1zm132.4 175a49.3 49.3 0 1 1 0-98.6 49.3 49.3 0 0 1 0 98.6zm0-76.6a27.4 27.4 0 1 0 0 54.8 27.4 27.4 0 0 0 0-54.8z'/%3E%3C/svg%3E");
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+        }
 
-    --header-font: "Urbanist", "Nanum Gothic", sans-serif;
-    --body-font: "DM Sans", sans-serif;
-    --mono-font: 'Martian Mono', monospace;
-}
+        .btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.8); cursor: pointer; transition: all 0.2s ease;
+            display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-main);
+        }
+        .btn:hover { background: rgba(255,255,255,0.1); border-color: var(--color-primary); color: #fff; }
+        
+        .btn-primary { color: var(--color-primary); border-color: var(--color-primary); background: rgba(207, 169, 101, 0.1); }
+        .btn-primary:hover { background: var(--color-primary); color: #000; }
 
-html { scroll-behavior: smooth; }
+        #loadingBox {
+            position: absolute; z-index: 150; color: var(--color-primary); 
+            font-family: var(--font-mono); font-size: 14px;
+            text-align: center; letter-spacing: 1px; transition: opacity 0.2s ease;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+        }
+        .loading-title { letter-spacing: 2px; animation: pulseText 2s infinite; text-shadow: 0 0 8px rgba(207, 169, 101, 0.4); }
+        #progressBar { font-weight: bold; color: var(--color-primary); white-space: pre; text-shadow: 0 0 5px rgba(207, 169, 101, 0.3); }
+        
+        @keyframes pulseText { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        @keyframes blinkHash { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        .blinking-hash { animation: blinkHash 0.8s infinite; }
 
-body {
-    margin: 0;
-    font-family: var(--body-font);
-    font-size: 0.925rem;
-    color: rgb(var(--space-starlight));
-    background-color: rgb(var(--space-void));
-    background-image: var(--space-body-bg);
-    background-size: calc(50rem + 20%);
-    background-attachment: fixed;
-}
-body, li, p { line-height: 1.5; }
+        .login-container {
+            position: relative; z-index: 100;
+            padding: 30px 25px; border-radius: 12px; width: 280px; 
+            display: flex; flex-direction: column; align-items: center;
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .login-container input {
+            width: 100%; padding: 10px; margin-bottom: 12px; background: rgba(255, 255, 255, 0.03); 
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; 
+            color: var(--color-text-muted); font-size: 12px; outline: none; box-sizing: border-box; cursor: not-allowed;
+        }
+        .login-container button {
+            width: 100%; padding: 11px; margin-top: 5px; border-radius: 4px; letter-spacing: 2px; font-size: 12px; pointer-events: auto;
+        }
 
-tt, .code, pre, code {
-    font-family: var(--mono-font);
-    font-size: 0.85em;
-}
+        #desktopEnvironment {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 50; padding: 55px 20px 20px 20px; flex-direction: column; align-items: flex-start; gap: 25px;
+            opacity: 0; transition: opacity 0.3s ease; box-sizing: border-box;
+        }
+        
+        #taskbar {
+            position: absolute; top: 0; left: 0; width: 100%; height: 36px;
+            background: rgba(10, 10, 10, 0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 15px; z-index: 1000; box-sizing: border-box;
+        }
+        
+        .taskbar-left, .taskbar-right { flex: 1; display: flex; align-items: center; gap: 15px; }
+        .taskbar-right { justify-content: flex-end; }
+        .taskbar-center { position: absolute; left: 50%; transform: translateX(-50%); }
 
-::selection {
-    background-color: rgb(var(--space-nebula) / 0.925);
-    color: rgb(var(--space-starlight));
-}
+        .taskbar-icon { width: 18px; cursor: pointer; opacity: 0.7; transition: opacity 0.2s, transform 0.2s; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); outline: none; }
+        .taskbar-icon:hover, .taskbar-icon:focus { opacity: 1; transform: translateY(-1px) scale(1.05); }
+        .taskbar-icon.active-icon { opacity: 1; }
 
-::-webkit-scrollbar { width: 0.5rem; background: transparent; }
-::-webkit-scrollbar-thumb { background: rgb(var(--space-planet)); border: none; }
-::-webkit-scrollbar-track { background: rgb(var(--space-blackhole)); }
-:root {
-    scrollbar-color: rgb(var(--space-planet)) rgb(var(--space-blackhole));
-    scrollbar-width: thin;
-}
+        #clockWidget { font-size: 12px; font-weight: bold; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
 
-#site-header {
-    position: relative;
-    height: calc(22.5rem + 14.5vw);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-}
+        .taskbar-popup {
+            position: absolute; top: 45px; right: 15px; border-radius: 8px;
+            padding: 15px; display: none; flex-direction: column; gap: 12px;
+            z-index: 2000; opacity: 0; transform: translateY(-10px);
+            transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .popup-on { display: flex !important; opacity: 1 !important; transform: translateY(0) !important; }
 
-.header-bg-layer0 {
-    pointer-events: none;
-    z-index: 0;
-    position: absolute;
-    inset: 0;
-    background-image: var(--space-header-layer-0);
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-}
-.header-bg-layer0::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-color: rgb(var(--space-planet) / 10%);
-}
-.header-bg-layer1 {
-    position: absolute;
-    inset: 0;
-    background-image: var(--space-header-layer-1);
-    background-position: center bottom;
-    background-size: cover;
-    background-repeat: no-repeat;
-    z-index: 1;
-}
-.header-fade {
-    position: absolute;
-    bottom: -41rem;
-    left: 0;
-    height: 42rem;
-    width: 100%;
-    background: linear-gradient(to bottom, rgb(var(--space-blackhole)) 5%, rgb(var(--space-blackhole) / 0));
-    z-index: 2;
-    pointer-events: none;
-}
+        .volume-slider {
+            -webkit-appearance: none; width: 140px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 3px; outline: none; cursor: pointer;
+        }
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--color-primary); cursor: pointer; transition: transform 0.1s;
+        }
+        .volume-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
-.header-content {
-    position: relative;
-    z-index: 3;
-    text-align: center;
-    padding-bottom: 3.5rem;
-}
-.header-logo {
-    display: block;
-    width: 5rem;
-    height: 5rem;
-    background-image: var(--space-logo);
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    margin: 0 auto 0.75rem;
-    mix-blend-mode: overlay;
-    opacity: 0.9;
-}
-.header-title {
-    font-family: var(--header-font);
-    font-weight: 400;
-    font-size: clamp(1.75rem, 4vw, 3rem);
-    color: rgb(var(--space-starlight));
-    text-shadow: 0 0 0.375rem currentColor;
-    margin: 0;
-    line-height: 0.9125;
-    letter-spacing: 0.04em;
-}
-.header-subtitle {
-    font-family: var(--header-font);
-    font-size: clamp(0.85rem, 1.5vw, 1.1rem);
-    color: rgb(var(--space-sun));
-    margin: 0.5rem 0 0;
-    letter-spacing: 0.08em;
-}
+        .desktop-icons-wrapper { display: flex; flex-direction: column; gap: 15px; }
+        .desktop-icon {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            width: 90px; height: 90px; cursor: pointer; padding: 5px; border-radius: 6px; 
+            transition: background 0.2s; box-sizing: border-box; outline: none;
+        }
+        .desktop-icon:hover, .desktop-icon:focus { background: rgba(255, 255, 255, 0.1); }
+        .desktop-icon img { width: 40px; margin-bottom: 8px; opacity: 0.9; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6)); }
+        .desktop-icon span { 
+            font-size: 11px; text-align: center; text-shadow: 1px 1px 3px #000; 
+            font-weight: bold; letter-spacing: 0.5px; line-height: 1.2; 
+        }
 
-#top-bar {
-    background: rgb(var(--space-void) / 0.85);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    border-bottom: 1px solid rgb(var(--space-planet) / 0.2);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    height: 2.25rem;
-}
+        .app-window {
+            display: none; position: absolute; z-index: 200; border-radius: 12px;
+            flex-direction: column; overflow: hidden; 
+            left: 50%; top: 50%; transform: translate(-50%, -50%);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1);
+            max-width: 100vw; max-height: 100vh;
+        }
+        
+        .window-header, .report-header { 
+            background: rgba(255, 255, 255, 0.05); padding: 12px 18px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: grab; user-select: none; touch-action: none;
+        }
+        .window-header:active, .report-header:active { cursor: grabbing; }
+        
+        .window-title { font-size: 12px; color: var(--color-text-muted); font-weight: bold; }
+        .window-controls { display: flex; gap: 8px; align-items: center; }
+        .control-btn { 
+            width: 14px; height: 14px; border-radius: 50%; border: none; cursor: pointer; 
+            display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; 
+            transition: filter 0.2s; padding: 0; outline: none;
+        }
+        .control-btn:hover, .control-btn:focus { filter: brightness(1.2); }
+        .btn-minimize { background: var(--color-warning); color: #5d3a00; }
+        .btn-maximize { background: #555; cursor: not-allowed; opacity: 0.5; }
+        .btn-close { background: var(--color-danger); color: #4d0000; }
 
-#layout {
-    max-width: 67.25rem;
-    margin: 0 auto;
-    padding: 2rem 1rem;
-}
+        /* App Specific Dimensions */
+        #neofetchPanel { width: 640px; top: 20%; left: auto; right: 5%; transform: none; }
+        #fileExplorer { width: 850px; height: 620px; }
+        #userWindow { width: 400px; height: auto; }
+        #mailWindow { width: 650px; height: 450px; }
+        #managementPanel { width: 850px; height: 550px; background: rgba(15, 15, 15, 0.95); }
+        #errorWindow { width: 350px; height: auto; z-index: 400; border-color: rgba(255, 102, 102, 0.4); }
 
-#main-content {
-    min-height: 30rem;
-}
+        /* Window Animations */
+        .tv-on { display: flex !important; animation: tvOpen 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        @keyframes tvOpen { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); } 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+        .tv-off { display: flex !important; animation: tvClose 0.2s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards !important; }
+        @keyframes tvClose { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.95); } }
+        
+        /* Exception for neofetch panel animation since it doesn't use translate(-50%, -50%) */
+        #neofetchPanel.tv-on { animation: fadeScaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        #neofetchPanel.tv-off { animation: fadeScaleOut 0.2s forwards !important; }
+        @keyframes fadeScaleIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes fadeScaleOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.95); } }
 
-.page-title {
-    color: rgb(var(--space-sun));
-    font-weight: bold;
-    font-family: var(--header-font);
-    border-bottom: 1px solid rgb(var(--space-sun));
-    padding-bottom: 0.5rem;
-    margin-bottom: 1.5rem;
-    font-size: 1.75rem;
-}
+        .neofetch-content { padding: 20px; overflow: hidden; display: flex; gap: 25px; align-items: center; justify-content: center; }
+        .neofetch-ascii pre {
+            margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 14px; 
+            color: var(--color-primary); white-space: pre; font-weight: bold;
+            text-shadow: 0 0 8px rgba(207, 169, 101, 0.5);
+        }
+        .neofetch-info {
+            font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: #fff; white-space: nowrap;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+        .nf-key { color: var(--color-primary); font-weight: bold; margin-right: 5px; text-shadow: 0 0 5px rgba(207, 169, 101, 0.4); }
 
-h1,h2,h3,h4,h5,h6 {
-    color: rgb(var(--space-moon));
-    font-weight: bold;
-    font-family: var(--header-font);
-}
-h1 { font-size: 1.75rem; }
-h2 { font-size: 1.4rem; }
-h3 { font-size: 1.15rem; }
+        .nav-bar { background: rgba(255, 255, 255, 0.02); padding: 10px 15px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+        .address-bar { flex: 1; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; padding: 6px 12px; font-size: 12px; color: var(--color-text-muted); display: flex; align-items: center; flex-wrap: wrap; gap: 5px;}
+        .breadcrumb-item { cursor: pointer; transition: color 0.2s; padding: 2px 4px; border-radius: 3px; outline: none; }
+        .breadcrumb-item:hover, .breadcrumb-item:focus { color: #ffffff; background: rgba(255,255,255,0.1); text-decoration: underline; }
+        .breadcrumb-sep { color: rgba(255,255,255,0.3); }
 
-#main-content h1::before,
-#main-content h2::before,
-#main-content h3::before {
-    content: "";
-    display: inline-block;
-    position: relative;
-    margin-inline-end: 0.325rem;
-    background-color: currentColor;
-    height: 0.95em;
-    width: 1.05rem;
-    top: 0.15em;
-    -webkit-mask-image: var(--space-star-mask);
-    -webkit-mask-size: contain;
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-    mask-image: var(--space-star-mask);
-    mask-size: contain;
-    mask-position: center;
-    mask-repeat: no-repeat;
-}
+        .explorer-content { flex: 1; overflow-y: auto; overflow-x: hidden; padding-bottom: 20px; box-sizing: border-box; width: 100%; position: relative; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; position: relative; z-index: 1; }
+        th { font-weight: 400; color: var(--color-text-muted); padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;}
+        td { padding: 12px 18px; cursor: pointer; border-bottom: 1px solid rgba(255, 255, 255, 0.02); transition: background 0.2s; }
+        tr:hover td { background: rgba(255, 255, 255, 0.05); }
+        .file-icon-small { width: 18px; vertical-align: middle; margin-right: 12px; filter: invert(1) opacity(0.7); }
+        .lock-file-icon { filter: opacity(0.9) !important; }
 
-a { color: rgb(var(--space-planet)); }
-a:visited { color: rgb(var(--space-nebula)); }
-a:hover { text-decoration: underline; }
+        .drives-wrapper { width: 100%; display: flex; flex-direction: column; margin-top: auto; padding: 0 20px; margin-bottom: 10px; box-sizing: border-box;}
+        .drive-item {
+            display: flex; align-items: center; gap: 15px; padding: 12px;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px; width: calc(50% - 10px); transition: background 0.2s; box-sizing: border-box;
+        }
+        .drive-item:hover { background: rgba(255, 255, 255, 0.06); }
+        .drive-item img { width: 35px; opacity: 0.8; }
+        .drive-info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+        .drive-name { font-size: 12px; font-weight: bold; }
+        .drive-bar-bg { width: 100%; height: 12px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; overflow: hidden; }
+        .drive-bar-fill { height: 100%; background: linear-gradient(90deg, #555, var(--color-primary)); width: 0%; transition: width 1.2s cubic-bezier(0.23, 1, 0.32, 1); }
+        .drive-text { color: var(--color-text-muted); font-size: 10px; }
 
-hr {
-    --hr-icon-mask: var(--space-constellation-mask);
-    --hr-icon-size: 3.75rem;
-    margin: .5rem 0;
-    background: transparent;
-    border: none;
-    height: var(--hr-icon-size);
-    display: grid;
-    place-items: center;
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-}
-hr::before, hr::after {
-    content: "";
-    display: grid;
-    grid-column: 1/2;
-    grid-row: 1/2;
-    background-color: rgb(var(--space-sun));
-}
-hr::before {
-    height: 0.05rem;
-    width: 100%;
-    -webkit-mask-image: linear-gradient(90deg,
-        black calc(50% - var(--hr-icon-size)/2 - 0.125rem),
-        transparent calc(50% - var(--hr-icon-size)/2 - 0.125rem),
-        transparent calc(50% + var(--hr-icon-size)/2 + 0.125rem),
-        black calc(50% + var(--hr-icon-size)/2 + 0.125rem));
-    mask-image: linear-gradient(90deg,
-        black calc(50% - var(--hr-icon-size)/2 - 0.125rem),
-        transparent calc(50% - var(--hr-icon-size)/2 - 0.125rem),
-        transparent calc(50% + var(--hr-icon-size)/2 + 0.125rem),
-        black calc(50% + var(--hr-icon-size)/2 + 0.125rem));
-}
-hr::after {
-    width: var(--hr-icon-size);
-    height: var(--hr-icon-size);
-    -webkit-mask-image: var(--hr-icon-mask);
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-size: contain;
-    -webkit-mask-position: center;
-    mask-image: var(--hr-icon-mask);
-    mask-repeat: no-repeat;
-    mask-size: contain;
-    mask-position: center;
-}
+        @keyframes pulseGlow { 0%, 100% { opacity: 0.5; } 50% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.5)); opacity: 1; } }
+        .sys-nav { display: flex; justify-content: center; gap: 40px; padding: 15px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); }
+        .sys-nav-item { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; opacity: 0.4; transition: all 0.3s; color: var(--color-text-muted); outline: none; }
+        .sys-nav-item:not(.active):hover, .sys-nav-item:not(.active):focus { animation: pulseGlow 1.5s infinite; color: #fff; }
+        .sys-nav-item.active { opacity: 1; color: var(--color-primary); transform: scale(1.05); }
+        .sys-nav-item img { width: 28px; transition: all 0.3s; filter: invert(1); opacity: 0.8; }
+        .sys-nav-item.active img { filter: sepia(1) hue-rotate(5deg) saturate(500%) brightness(0.9); opacity: 1; }
+        
+        .sys-content-area { flex: 1; position: relative; padding: 25px; box-sizing: border-box; background: rgba(5,5,5,0.6); overflow: hidden; }
+        .sys-section { position: absolute; top: 25px; left: 25px; right: 25px; bottom: 25px; opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.3s; display: flex; flex-direction: column; overflow-y: auto; }
+        .sys-section.active-sec { opacity: 1; pointer-events: auto; transform: translateY(0); }
 
-blockquote {
-    background-color: rgb(var(--space-void) / 0.575);
-    border: none;
-    padding: 0.25rem 1.325rem;
-    position: relative;
-    min-height: 2rem;
-    margin: 1rem 0;
-}
-blockquote::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    box-sizing: border-box;
-    width: 100%; height: 100%;
-    border: solid 0.1rem rgb(var(--space-moon));
-    clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 1.425rem, 1.125rem 0);
-    pointer-events: none;
-}
-blockquote::after {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    box-sizing: border-box;
-    width: 2rem; height: 2rem;
-    background-color: rgb(var(--space-moon));
-    -webkit-mask-image: var(--space-star-mask);
-    -webkit-mask-size: contain;
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-    mask-image: var(--space-star-mask);
-    mask-size: contain;
-    mask-position: center;
-    mask-repeat: no-repeat;
-    transform: translate(-50%, -42.5%);
-}
+        .module-grid { display: flex; gap: 20px; }
+        .module-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 8px; flex: 1; text-align: center; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 10px; font-weight: bold; outline: none; }
+        .module-card:hover, .module-card:focus { background: rgba(207, 169, 101, 0.1); border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-3px); }
+        .module-card img { width: 40px; filter: invert(1) opacity(0.8); }
+        .module-card:hover img, .module-card:focus img { filter: sepia(1) hue-rotate(5deg) saturate(500%) brightness(0.9) opacity(1); }
 
-table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 1rem 0;
-}
-table th, table td {
-    border: 1px solid rgb(var(--space-nebula));
-    padding: 0.5rem 0.75rem;
-}
-table th {
-    background-color: rgb(var(--space-nebula));
-    color: rgb(var(--space-void));
-    font-family: var(--header-font);
-}
+        .scp-form { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 6px; display: flex; flex-direction: column; gap: 15px; }
+        .scp-input, .scp-textarea { background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); padding: 10px; color: #fff; font-family: var(--font-mono); font-size: 13px; outline: none; border-radius: 4px; transition: border-color 0.2s;}
+        .scp-input:focus, .scp-textarea:focus { border-color: var(--color-primary); }
+        .scp-textarea { height: 150px; resize: none; }
 
-.code, pre {
-    background: rgb(var(--space-void));
-    border: none;
-    padding: 0.75rem 1rem;
-    overflow-x: auto;
-    color: rgb(var(--space-starlight));
-}
-code {
-    background: rgb(var(--space-void) / 0.7);
-    padding: 0.1em 0.3em;
-}
+        .report-window {
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 750px; height: 580px; max-width: 100vw; max-height: 100vh;
+            background: #f4f1ea; border: 1px solid #bcbaae; border-radius: 8px; 
+            z-index: 300; flex-direction: column; box-shadow: 20px 20px 60px rgba(0,0,0,0.8);
+            overflow: hidden; color: #1a1a1a; font-family: var(--font-mono);
+            opacity: 0; transition: opacity 0.2s ease-in-out;
+        }
+        .report-header { background: #e6e4de; padding: 10px 15px; border-bottom: 1px solid #bcbaae; font-weight: bold; font-size: 11px; color: #333; touch-action: none;}
+        .document-body { flex: 1; padding: 35px; overflow-y: hidden; background-image: radial-gradient(#dcd9cf 1px, transparent 1px); background-size: 20px 20px; display: flex; flex-direction: column; position: relative; }
+        .main-title { text-align: center; letter-spacing: 8px; font-size: 28px; margin-bottom: 25px; font-weight: bold; }
+        .document-text { line-height: 1.6; text-align: justify; font-size: 13px; margin-bottom: 25px; white-space: pre-line; word-break: break-word; }
+        .document-banner { width: 100%; aspect-ratio: 2117 / 743; background-size: cover; background-position: center; border: 1px solid #bcbaae; border-radius: 4px; margin-bottom: 20px; }
+        .footer-section { margin-top: auto; padding-top: 10px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10px; color: #666; }
+        .stamp { border: 2px solid #a00; color: #a00; font-weight: bold; padding: 2px 8px; font-size: 11px; text-transform: uppercase; opacity: 0.8; transform: rotate(-5deg); }
 
-details {
-    border: 1px solid rgb(var(--space-planet) / 0.3);
-    padding: 0;
-    margin: 0.75rem 0;
-}
-details summary {
-    padding: 0.5rem 0.75rem;
-    cursor: pointer;
-    color: rgb(var(--space-planet));
-    font-family: var(--header-font);
-    font-weight: 700;
-    list-style: none;
-    background: rgb(var(--space-void) / 0.5);
-    user-select: none;
-}
-details summary::marker, details summary::-webkit-details-marker { display: none; }
-details summary::before {
-    content: "+ ";
-    color: rgb(var(--space-sun));
-}
-details[open] summary::before { content: "- "; }
-details .collapsible-content {
-    padding: 0.75rem 1rem;
-    background: rgb(var(--space-blackhole) / 0.325);
-}
+        .restricted-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            z-index: 10; pointer-events: none; transition: opacity 0.5s ease;
+        }
+        .restricted-box {
+            background: rgba(10, 10, 10, 0.85); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2); padding: 35px 50px;
+            border-radius: 12px; display: flex; flex-direction: column; align-items: center; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8); pointer-events: auto; 
+        }
+        .lock-icon { width: 70px; margin-bottom: 15px; transition: all 0.3s; }
+        .restricted-text { color: #ffffff; font-weight: bold; font-size: 16px; letter-spacing: 3px; transition: color 0.3s; }
+        .blurred-content { filter: blur(15px); user-select: none; pointer-events: none; transition: filter 0.8s ease; }
+        
+        .pin-input {
+            margin-top: 20px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.2); 
+            color: #fff; text-align: center; font-size: 16px; letter-spacing: 8px;
+            padding: 8px; width: 100px; border-radius: 6px; outline: none;
+            transition: border-color 0.3s; font-family: var(--font-mono);
+        }
+        .pin-input:focus { border-color: var(--color-primary); box-shadow: 0 0 8px rgba(207, 169, 101, 0.3); }
 
-.tab-container { margin: 1rem 0; }
-.tab-nav {
-    display: flex;
-    gap: 0;
-    border-bottom: solid 0.125rem rgb(var(--space-planet));
-    font-family: var(--header-font);
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    flex-wrap: wrap;
-}
-.tab-nav li { flex-grow: 1; }
-.tab-nav li a, .tab-nav li button {
-    display: block;
-    width: 100%;
-    padding: 0.575rem;
-    text-align: center;
-    text-decoration: none;
-    background: rgb(var(--space-void));
-    color: rgb(var(--space-starlight));
-    border: none;
-    cursor: pointer;
-    font-family: var(--header-font);
-    font-size: 0.9rem;
-    transition: color 0.15s, background 0.15s;
-}
-.tab-nav li a:hover, .tab-nav li button:hover {
-    color: rgb(var(--space-planet));
-}
-.tab-nav li.active a, .tab-nav li.active button {
-    color: rgb(var(--space-void));
-    background: rgb(var(--space-planet));
-}
-.tab-content-area {
-    border: none;
-    padding: 0.375rem 0.75rem;
-    background-color: rgb(var(--space-blackhole) / 0.325);
-    box-shadow: 0 0 0.675rem 0.125rem rgb(var(--space-starlight) / 0.05);
-}
-.tab-panel { display: none; }
-.tab-panel.active { display: block; }
-
-.image-block {
-    display: inline-block;
-    max-width: 300px;
-    border: none;
-    box-shadow: none;
-    position: relative;
-    padding: 0.5rem;
-    background: rgb(var(--space-blackhole) / 0.175);
-    -webkit-backdrop-filter: blur(0.125rem);
-    backdrop-filter: blur(0.125rem);
-    margin: 0.5rem;
-}
-.image-block.float-left { float: left; margin-left: 0; }
-.image-block.float-right { float: right; margin-right: 0; }
-.image-block::before {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    border: solid 0.1rem rgb(var(--space-moon));
-    box-sizing: border-box;
-    pointer-events: none;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.325rem), calc(100% - 1.325rem) 100%, 0 100%);
-}
-.image-block::after {
-    content: "";
-    position: absolute;
-    bottom: 0; right: 0;
-    width: 2rem; height: 2rem;
-    background-color: rgb(var(--space-moon));
-    -webkit-mask-image: var(--space-orbit-mask);
-    -webkit-mask-size: contain;
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-    mask-image: var(--space-orbit-mask);
-    mask-size: contain;
-    mask-position: center;
-    mask-repeat: no-repeat;
-    transform: translate(46.5%, 46.5%);
-}
-.image-block img { display: block; max-width: 100%; }
-.image-caption {
-    padding-top: 0.25rem;
-    color: rgb(var(--space-moon));
-    font-size: 0.9em;
-    text-align: center;
-}
-
-#footer {
-    position: relative;
-    background-color: transparent;
-    color: rgb(var(--space-starlight));
-    margin-top: calc(7.25rem + 11.25vw);
-    overflow: visible;
-    isolation: isolate;
-}
-#footer::before {
-    content: "";
-    position: absolute;
-    bottom: 0; left: 0;
-    height: calc(8rem + 13.25vw);
-    width: 100%;
-    background-image: var(--space-footer-bg);
-    background-size: cover;
-    background-position: center top;
-    z-index: -1;
-    pointer-events: none;
-}
-#footer-inner {
-    background-color: rgb(var(--space-blackhole));
-    padding: 0.95rem 1rem;
-    text-align: center;
-    font-size: 0.825rem;
-    color: rgb(var(--space-starlight));
-}
-#footer-inner a { color: rgb(var(--space-moon)); }
-
-button, .btn, input[type="submit"], input[type="button"] {
-    font-family: var(--mono-font);
-    font-size: 0.925em;
-    margin: 0.125rem;
-    padding: 0.25rem 0.675rem;
-    text-decoration: none;
-    background-color: rgb(var(--space-void) / 0.375);
-    border: solid 0.05rem currentColor;
-    color: rgb(var(--space-moon));
-    cursor: pointer;
-    transition: color 0.15s, background 0.15s, font-weight 0.1s;
-}
-button:hover, .btn:hover, input[type="submit"]:hover, input[type="button"]:hover {
-    color: rgb(var(--space-sun));
-    background-color: rgb(var(--space-sun) / 0.175);
-    font-weight: bold;
-}
-
-@media screen and (max-width: 767px) {
-    #top-bar ul { flex-wrap: wrap; }
-    #top-bar ul li { flex-grow: 1; min-width: 25%; }
-    #top-bar ul li ul { position: static; transform: none; width: 100%; }
-    .image-block.float-left, .image-block.float-right {
-        float: none; display: block; max-width: 100%; margin: 0.5rem auto;
-    }
-}
-
-@supports (-webkit-hyphens:none) {
-    .header-bg-layer0 { background-attachment: scroll; }
-}
-</style>
+        @media (max-width: 850px) {
+            #logo { width: 90vw; height: 90vw; }
+            .app-window { width: 95vw !important; height: auto !important; max-height: 90vh !important; }
+            #fileExplorer, #managementPanel, #mailWindow { height: 90vh !important; }
+            .report-window { width: 100%; height: 100%; transform: none; top: 0; left: 0; border-radius: 0; }
+            .main-title { font-size: 18px; letter-spacing: 2px; }
+            .document-body { padding: 20px; }
+            .nav-bar { display: none; } 
+            th:nth-child(2), td:nth-child(2) { display: none; } 
+            .restricted-box { padding: 20px; width: 80%; }
+            #neofetchPanel { display: none !important; }
+            .drive-item { width: 100%; }
+            .module-grid { flex-direction: column; }
+        }
+    </style>
 </head>
 <body>
 
-<header id="site-header">
-    <div class="header-bg-layer0"><div class="header-bg-layer1"></div></div>
-    <div class="header-fade"></div>
-    <div class="header-content">
-        <span class="header-logo" aria-hidden="true"></span>
-        <h1 class="header-title">SCP FOUNDATION</h1>
-        <p class="header-subtitle">Stars, Comets, Planets</p>
+    <img id="logo" src="https://i.ibb.co/S7sCK6Qr/IMG-6228.png" alt="VoidOS Logo" style="opacity: 0;">
+    <canvas id="noiseCanvas"></canvas>
+    <canvas id="glitchCanvas"></canvas>
+    <div id="scanlines" class="crt-lines"></div>
+
+    <div id="loadingBox">
+        <div class="loading-title" id="loadingTitle">CONNECTING TO SERVER</div>
+        <div id="progressBar">[<span id="barChars"></span><span id="spaceChars"></span>]</div>
+        <button id="reconnectBtn" class="btn btn-primary glass-panel" style="display:none; margin-top:15px; padding: 10px 25px;">RECONNECT</button>
     </div>
-</header>
 
-<div id="top-bar"></div>
+    <div class="login-container glass-panel" id="loginBox" style="display: none; opacity: 0; transform: scale(0.95);">
+        <div id="fullLoginForm" style="width: 100%;">
+            <input type="text" value="root" readonly aria-label="Username">
+            <input type="password" value="••••••••••••••" readonly aria-label="Password">
+        </div>
+        <div id="sessionOnlyForm" style="display: none; width: 100%; text-align: center; margin-bottom: 15px;">
+            <p style="color: var(--color-text-muted); font-size: 11px;">Session Active: root</p>
+        </div>
+        <button id="mainActionBtn" class="btn btn-primary" onclick="VoidOS.Boot.login()">LOGIN</button>
+    </div>
 
-<div id="layout">
-<main id="main-content">
+    <main id="desktopEnvironment">
+        <!-- Taskbar -->
+        <nav id="taskbar" aria-label="Taskbar">
+            <div class="taskbar-left">
+                <img src="https://img.icons8.com/ios-filled/50/4CAF50/console.png" class="taskbar-icon active-icon" id="taskbar-terminal-icon" onclick="VoidOS.Apps.toggleTerminal()" tabindex="0" role="button" alt="Terminal" title="Terminal">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/folder-invoices.png" class="taskbar-icon" onclick="VoidOS.Windows.open('fileExplorer', '/Documents')" tabindex="0" role="button" alt="File Explorer" title="Root Directory">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/user.png" class="taskbar-icon" onclick="VoidOS.Windows.open('userWindow')" tabindex="0" role="button" alt="User Profile" title="User Info">
+                <div style="position: relative; display: flex; align-items: center; cursor: pointer;" onclick="VoidOS.Apps.Mail.open()" tabindex="0" role="button" aria-label="Inbox" title="Inbox">
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/new-post.png" class="taskbar-icon" alt="Inbox">
+                    <span id="mailBadge" style="display:none; position:absolute; top:-5px; right:-5px; background:var(--color-danger); color:#fff; font-size:9px; font-weight:bold; padding:2px 4px; border-radius:50%; pointer-events:none;">1</span>
+                </div>
+            </div>
+            <div class="taskbar-center">
+                <span id="clockWidget">System Booting...</span>
+            </div>
+            <div class="taskbar-right">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/no-audio--v1.png" class="taskbar-icon" id="taskbar-vol-icon" onclick="VoidOS.UI.togglePopup('volumePopup')" tabindex="0" role="button" alt="Volume" title="Volume">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/wifi--v1.png" class="taskbar-icon" onclick="VoidOS.UI.togglePopup('networkPopup')" tabindex="0" role="button" alt="Network" title="Network Connection">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/crescent-moon.png" class="taskbar-icon" onclick="VoidOS.Boot.sleep()" tabindex="0" role="button" alt="Sleep" title="Sleep Mode">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/shutdown.png" class="taskbar-icon" onclick="VoidOS.Boot.powerOff()" tabindex="0" role="button" alt="Shutdown" title="Power Off">
+            </div>
+        </nav>
 
-    <div class="page-title">SCP-7840 "Where the Stars Fall Silent"</div>
+        <!-- Taskbar Popups -->
+        <div id="networkPopup" class="taskbar-popup glass-panel">
+            <div style="font-size: 10px; font-weight: bold; color: var(--color-text-muted); letter-spacing: 1px;">NETWORK CONNECTION</div>
+            <div style="display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: bold;">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/wifi--v1.png" alt="WiFi" style="width: 20px;">
+                <span style="color: var(--color-success);">Network 1 connection established</span>
+            </div>
+            <button onclick="VoidOS.Boot.disconnect()" class="btn" style="color: var(--color-danger); border-color: rgba(255,0,0,0.3); font-size: 10px; width: 100%;">Disconnect</button>
+        </div>
 
-    <table>
-        <thead>
-            <tr><th>Item #</th><th>Object Class</th></tr>
-        </thead>
-        <tbody>
-            <tr><td>SCP-7840</td><td>Keter</td></tr>
-        </tbody>
-    </table>
+        <div id="volumePopup" class="taskbar-popup glass-panel">
+            <div style="font-size: 10px; font-weight: bold; color: var(--color-text-muted); letter-spacing: 1px;">VOLUME LEVEL: <span id="vol-percent">0%</span></div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <img id="popup-vol-icon" src="https://img.icons8.com/ios-filled/50/ffffff/no-audio--v1.png" alt="Volume Icon" style="width: 20px;">
+                <input type="range" min="0" max="100" value="0" class="volume-slider" id="volSlider" aria-label="Volume Slider" oninput="VoidOS.UI.changeVolume(this.value)">
+            </div>
+        </div>
+        
+        <!-- Desktop Icons -->
+        <div class="desktop-icons-wrapper">
+            <div class="desktop-icon" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '/Documents')">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/document.png" alt="Documents">
+                <span>Documents</span>
+            </div>
+            <div class="desktop-icon" tabindex="0" role="button" onclick="VoidOS.Windows.open('managementPanel')">
+                <img src="https://img.icons8.com/ios-filled/50/ffffff/control-panel.png" alt="System Panel">
+                <span>System Panel</span>
+            </div>
+        </div>
 
-    <hr>
+        <div id="neofetchPanel" class="app-window glass-panel" style="display: none;">
+            <div class="window-header">
+                <div class="window-title">root@scp-bureau:~</div>
+            </div>
+            <div class="neofetch-content">
+                <div class="neofetch-ascii">
+<pre>⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣀⣀⣀⣀⣀⣀⣀⣀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⡏⠈⠀⠁⠈⠀⠉⢹⡆⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⢀⣤⠶⠛⠀⠀⠀⠀⠀⠀⠀⠘⠳⠶⣄⡀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⣴⠛⠁⠀⠀⠀⠀⠀⣿⣧⠀⠀⠀⠀⠀⠈⠛⣦⠀⠀⠀⠀⠀
+⠀⠀⠀⢠⡞⠋⠀⠀⢀⣤⣶⠿⠟⣿⡟⠻⠷⣦⣄⠀⠀⠀⠙⢷⡀⠀⠀⠀
+⠀⠀⢀⡟⠀⠀⠀⣰⡿⠋⠀⠀⠀⣿⡇⠀⠀⠈⠙⣷⣄⠀⠀⠈⢿⡀⠀⠀
+⠀⠀⣾⠀⠀⠀⣼⡏⠀⠀⠀⠀⠘⣿⡿⠃⠀⠀⠀⠈⢿⣇⠀⠀⠈⣧⠀⠀
+⠀⢰⣿⠀⠀⠀⣿⠃⠀⠀⠀⠀⠀⠘⠁⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⣿⠀⠀
+⠀⢸⡷⠀⠀⠀⣿⡆⠀⢀⣶⣷⡖⠀⠀⢶⣶⣆⡀⠀⢸⣿⠀⠀⠀⣿⡀⠀
+⣴⠋⠀⠀⠀⢀⣻⣷⡾⠟⠉⠛⠀⠀⠀⠈⠏⠙⠻⢷⣾⣇⠀⠀⠀⠈⢻⣦
+⠘⢧⡀⠀⠀⠀⠛⠙⢿⣦⡀⠀⠀⠀⠀⠀⠀⣀⣴⡿⠋⠋⠀⠀⠀⢀⡼⠁
+⠀⠘⣧⠀⠀⠀⠀⠀⠀⠛⠿⣧⣤⣤⣤⣤⣿⠿⠛⠀⠀⠀⠀⠀⠀⡿⠃⠀
+⠀⠀⠘⢷⣀⣠⣤⣀⠀⠀⠀⠀⠉⠉⠉⠉⠀⠀⠀⠀⣠⣤⣄⣠⡾⠁⠀⠀
+⠀⠀⠀⠈⠉⠀⠀⠙⠳⠶⣤⣀⣀⣀⣀⣀⣠⡤⠶⠞⠃⠀⠀⠉⠀⠀⠀</pre>
+                </div>
+                <div class="neofetch-info">
+                    <div><span class="nf-key">Local IP:</span><span id="nf-ip">Scanning...</span></div>
+                    <div><span class="nf-key">--------------------------------------------</span></div>
+                    <div><span class="nf-key">OS:</span><span class="nf-val">Disinformation Bureau 1.1 Aessa x86_64</span></div>
+                    <div><span class="nf-key">Host:</span><span class="nf-val">SCP-Terminal-Node-19</span></div>
+                    <div><span class="nf-key">Kernel:</span><span class="nf-val">6.1.15-bureau-amd64</span></div>
+                    <div><span class="nf-key">Uptime:</span><span id="nf-uptime">Calculating...</span></div>
+                    <div><span class="nf-key">Packages:</span><span class="nf-val">0000</span></div>
+                    <div><span class="nf-key">Shell:</span><span class="nf-val">bash 5.2.15</span></div>
+                    <div><span class="nf-key">Resolution:</span><span id="nf-res">Fetching...</span></div>
+                    <div><span class="nf-key">DE:</span><span class="nf-val">BureauDE</span></div>
+                    <div><span class="nf-key">WM:</span><span class="nf-val">KeterWM</span></div>
+                    <div><span class="nf-key">Terminal:</span><span class="nf-val">SCPVAKFIBUREAU&copy;</span></div>
+                </div>
+            </div>
+        </div>
 
-    <h2>Special Containment Procedures</h2>
+        <div id="fileExplorer" class="app-window glass-panel">
+            <div class="window-header">
+                <div id="explorerTitle" class="window-title">File Explorer</div>
+                <div class="window-controls">
+                    <button class="control-btn btn-minimize" onclick="VoidOS.Windows.close('fileExplorer')" aria-label="Minimize"><span>-</span></button>
+                    <button class="control-btn btn-maximize" disabled aria-label="Maximize"><span>□</span></button>
+                    <button class="control-btn btn-close" onclick="VoidOS.Windows.close('fileExplorer')" aria-label="Close"><span>×</span></button>
+                </div>
+            </div>
+            <div class="nav-bar">
+                <div id="explorerBreadcrumb" class="address-bar"></div>
+            </div>
+            <div id="explorerContent" class="explorer-content"></div>
+        </div>
 
-    <p>SCP-7840 cannot be directly contained or physically confined. Foundation operations are focused on censoring information about the anomaly and preventing civilian astronomy centers from detecting the coordinates affected by SCP-7840.</p>
+        <div id="managementPanel" class="app-window glass-panel">
+            <div class="window-header">
+                <div class="window-title">System Panel</div>
+                <div class="window-controls"><button class="control-btn btn-close" onclick="VoidOS.Windows.close('managementPanel')" aria-label="Close">×</button></div>
+            </div>
+            
+            <div class="sys-nav">
+                <div class="sys-nav-item active" onclick="VoidOS.Apps.System.switchTab('sys-personel', this)" tabindex="0" role="tab">
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/conference-call.png" alt="Personnel">
+                    <span style="font-size: 11px; font-weight: bold; letter-spacing: 1px;">PERSONNEL</span>
+                </div>
+                <div class="sys-nav-item" onclick="VoidOS.Apps.System.switchTab('sys-tesis', this)" tabindex="0" role="tab">
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/factory.png" alt="Facility Management">
+                    <span style="font-size: 11px; font-weight: bold; letter-spacing: 1px;">FACILITY MANAGEMENT</span>
+                </div>
+                <div class="sys-nav-item" onclick="VoidOS.Apps.System.switchTab('sys-belge', this)" tabindex="0" role="tab">
+                    <img src="https://img.icons8.com/ios-filled/50/ffffff/document.png" alt="Document Operations">
+                    <span style="font-size: 11px; font-weight: bold; letter-spacing: 1px;">DOCUMENT OPERATIONS</span>
+                </div>
+            </div>
 
-    <p>The "DEEP-EYE" algorithm, integrated into all observatories worldwide, masks the anomalies created by SCP-7840 in real time as a "cosmic dust cloud" or "lens flare." Data from civilian satellites receiving these signals is automatically deleted or corrupted.</p>
+            <div class="sys-content-area">
+                <!-- Personel Tab -->
+                <div id="sys-personel" class="sys-section active-sec" role="tabpanel">
+                    <h2 style="color: var(--color-primary); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-top:0; font-size: 18px;">Registered Personnel</h2>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%;">
+                            <thead><tr><th>ID Code</th><th>Personnel Name</th><th>Seniority</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>OPR-102</td><td>Arthur Jaegen</td><td>Level 3</td><td style="color:var(--color-danger);">Suspended (Psychological Evaluation)</td></tr>
+                                <tr><td>OPR-094</td><td>Eagle</td><td>Level 3</td><td style="color:var(--color-danger);">Under Observation</td></tr>
+                                <tr><td>MGG-701</td><td>Hammer</td><td>Level 4</td><td style="color:var(--color-success);">Active Duty</td></tr>
+                                <tr><td>MGG-702</td><td>Leap</td><td>Level 4</td><td style="color:var(--color-danger); font-weight:bold;">MIA (Missing in Action)</td></tr>
+                                <tr><td>MED-312</td><td>Dr. Quentin Graves</td><td>Level 3</td><td style="color:var(--color-success);">Active Duty</td></tr>
+                                <tr><td>ADM-001</td><td>System Administration (ROOT)</td><td>Undefined</td><td style="color:var(--color-success);">Active Duty</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Tesis Tab -->
+                <div id="sys-tesis" class="sys-section" role="tabpanel">
+                    <div id="tesis-moduller" class="module-grid">
+                        <div class="module-card" onclick="VoidOS.Apps.System.openView('finans')" tabindex="0" role="button">
+                            <img src="https://img.icons8.com/ios-filled/50/ffffff/barchart.png" alt="Financial Table"><span>Financial Table</span>
+                        </div>
+                        <div class="module-card" onclick="VoidOS.Apps.showError('Access Denied', 'You do not have permission to access the content management module.<br><span style=\'color: rgba(255,255,255,0.5); font-size: 11px;\'>Please contact System Administration (O5).</span>')" tabindex="0" role="button">
+                            <img src="https://img.icons8.com/ios-filled/50/ffffff/settings.png" alt="Content Management"><span>Content Management</span>
+                        </div>
+                        <div class="module-card" onclick="VoidOS.Apps.System.openView('siparis')" tabindex="0" role="button">
+                            <img src="https://img.icons8.com/ios-filled/50/ffffff/box.png" alt="Order Panel"><span>Order Panel</span>
+                        </div>
+                    </div>
+                    
+                    <div id="tesis-finans-view" style="display:none; flex-direction:column; gap:15px; margin-top: 15px;">
+                        <button onclick="VoidOS.Apps.System.closeViews()" class="btn" style="align-self: flex-start; font-size: 11px; padding: 6px 15px;">&lt; Go Back</button>
+                        <h2 style="color: var(--color-primary); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-top:0; font-size: 16px;">Site-19 Financial Analysis</h2>
+                        <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;"><div style="width:120px; font-size:12px; color:var(--color-text-muted);">Allocated Budget</div><div class="drive-bar-bg"><div class="drive-bar-fill" id="fb-1" style="background: linear-gradient(90deg, #333, #4CAF50);"></div></div><div style="width:80px; font-size:12px; font-weight:bold; text-align:right;">$14.5M</div></div>
+                        <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;"><div style="width:120px; font-size:12px; color:var(--color-text-muted);">Monthly Expense (Drilling)</div><div class="drive-bar-bg"><div class="drive-bar-fill" id="fb-2" style="background: linear-gradient(90deg, #333, #ffbd44);"></div></div><div style="width:80px; font-size:12px; font-weight:bold; text-align:right;">$9.2M</div></div>
+                        <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;"><div style="width:120px; font-size:12px; color:var(--color-text-muted);">Field Losses</div><div class="drive-bar-bg"><div class="drive-bar-fill" id="fb-3" style="background: linear-gradient(90deg, #333, #ff6666);"></div></div><div style="width:80px; font-size:12px; font-weight:bold; text-align:right;">$4.1M</div></div>
+                    </div>
 
-    <hr>
+                    <div id="tesis-siparis-view" style="display:none; flex-direction:column; gap:15px; margin-top: 15px;">
+                        <button onclick="VoidOS.Apps.System.closeViews()" class="btn" style="align-self: flex-start; font-size: 11px; padding: 6px 15px;">&lt; Go Back</button>
+                        <h2 style="color: var(--color-primary); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-top:0; font-size: 16px;">Active Logistics Expectations</h2>
+                        <div style="overflow-x: auto;">
+                            <table style="width: 100%;">
+                                <thead><tr><th>Shipment ID</th><th>Content</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr><td>SHP-992</td><td>Tungsten Drill Bit (x4)</td><td style="color:var(--color-warning);">En Route (Delayed)</td></tr>
+                                    <tr><td>SHP-994</td><td>MTF Nu-7 Tactical Ammo</td><td style="color:var(--color-danger);">Cancelled due to Storm</td></tr>
+                                    <tr><td>SHP-995</td><td>Seismic Wave Sensor</td><td style="color:var(--color-success);">Delivered</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Belge Tab -->
+                <div id="sys-belge" class="sys-section" role="tabpanel">
+                    <div id="belge-ana">
+                        <button onclick="VoidOS.Apps.System.openDocSelector()" class="btn btn-primary" style="width: 100%; padding: 25px; font-size: 16px; font-weight: bold; border-style: dashed; border-radius: 8px;">+ CREATE NEW REPORT</button>
+                    </div>
+                    <div id="belge-tip-sec" style="display:none; flex-direction:column; gap:15px;">
+                        <button onclick="VoidOS.Apps.System.closeDocSelector()" class="btn" style="align-self: flex-start; font-size: 11px; padding: 6px 15px;">&lt; Cancel</button>
+                        <h2 style="color: #fff; margin:0; font-size: 14px;">Select Template Type:</h2>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <button class="btn btn-primary" onclick="VoidOS.Apps.System.openDocForm('Ethics Report')">Ethics Report</button>
+                            <button class="btn btn-primary" onclick="VoidOS.Apps.System.openDocForm('Minutes Report')">Minutes Report</button>
+                            <button class="btn btn-primary" onclick="VoidOS.Apps.System.openDocForm('Research Report')">Research Report</button>
+                            <button class="btn btn-primary" onclick="VoidOS.Apps.System.openDocForm('Technical Report')">Technical Report</button>
+                            <button class="btn btn-primary" onclick="VoidOS.Apps.System.openDocForm('Interrogation Report')">Interrogation Report</button>
+                        </div>
+                    </div>
+                    <div id="belge-form" style="display:none; flex-direction:column; gap:15px;">
+                        <button onclick="VoidOS.Apps.System.openDocSelector()" class="btn" style="align-self: flex-start; font-size: 11px; padding: 6px 15px;">&lt; Back to Template Selection</button>
+                        <div class="scp-form">
+                            <div style="font-size: 12px; color: var(--color-danger); font-weight: bold; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 10px; text-transform: uppercase;" id="scp-form-title">CLASSIFIED // CREATING...</div>
+                            <input type="text" class="scp-input" placeholder="Report Code / Title" aria-label="Report Title">
+                            <input type="text" class="scp-input" placeholder="Related Personnel / Anomaly" aria-label="Related Personnel">
+                            <textarea class="scp-textarea" placeholder="Enter report details here... (Terminal data will be encrypted)" aria-label="Report Details"></textarea>
+                            <button class="btn btn-primary" onclick="VoidOS.Apps.showError('Operation Failed', 'Database connection lost. File cannot be written to main server.')">SAVE TO SYSTEM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-    <h2>Description</h2>
+        <div id="errorWindow" class="app-window glass-panel" style="border-color: rgba(255, 102, 102, 0.3);">
+            <div class="window-header" style="background: rgba(255, 0, 0, 0.1);">
+                <div id="errorTitle" class="window-title" style="color: #fff;">System Error</div>
+                <div class="window-controls"><button class="control-btn btn-close" onclick="VoidOS.Windows.close('errorWindow')" aria-label="Close">×</button></div>
+            </div>
+            <div style="padding: 25px 20px; display: flex; align-items: center; gap: 15px;">
+                <img src="https://img.icons8.com/ios-filled/50/ff6666/error.png" alt="Error Icon" style="width: 35px;">
+                <div id="errorDesc" style="font-size: 13px; line-height: 1.5;">Error description</div>
+            </div>
+            <div style="padding: 12px; display: flex; justify-content: flex-end; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.5);">
+                <button onclick="VoidOS.Windows.close('errorWindow')" class="btn" style="padding: 6px 20px; border-radius: 4px; font-size: 12px;">OK</button>
+            </div>
+        </div>
 
-    <p>SCP-7840 is a continuously expanding region of "absolute silence and nothingness" located approximately 420 light-years from Earth, in the direction of the Capricornus constellation.</p>
+        <div id="userWindow" class="app-window glass-panel">
+            <div class="window-header">
+                <div class="window-title">User Profile</div>
+                <div class="window-controls"><button class="control-btn btn-close" onclick="VoidOS.Windows.close('userWindow')" aria-label="Close">×</button></div>
+            </div>
+            <div style="padding: 30px; display: flex; flex-direction: column; align-items: center;">
+                <img src="https://img.icons8.com/ios-filled/100/ffffff/user-shield.png" alt="User Shield" style="margin-bottom: 15px; opacity: 0.9;">
+                <h2 style="margin: 0 0 5px 0; color: var(--color-primary); letter-spacing: 2px;">ROOT</h2>
+                <div style="margin-top: 25px; width: 100%; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 12px; line-height: 2;">
+                    <div style="display:flex; justify-content:space-between;"><strong>Access Level:</strong> <span style="color:var(--color-warning);">Undefined</span></div>
+                    <div style="display:flex; justify-content:space-between;"><strong>Status:</strong> <span>Active Session</span></div>
+                    <div style="display:flex; justify-content:space-between;"><strong>Site:</strong> <span>Not Assigned</span></div>
+                </div>
+            </div>
+        </div>
 
-    <p>Upon astronomical examination, all stars, planets, and cosmic radiation (including the Cosmic Microwave Background) within the area encompassed by SCP-7840 completely vanish. However, this is not a black hole; no gravitational distortion or Hawking radiation has been detected in the region. Matter and light do not pass through it; they are, in effect, erased from existence.</p>
+        <div id="mailWindow" class="app-window glass-panel">
+            <div class="window-header">
+                <div class="window-title">Inbox</div>
+                <div class="window-controls"><button class="control-btn btn-close" onclick="VoidOS.Windows.close('mailWindow')" aria-label="Close">×</button></div>
+            </div>
+            <div class="explorer-content" style="padding: 0; position: relative;">
+                <div id="mailEmptyWatermark" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 80px; font-weight: bold; color: rgba(255, 255, 255, 0.05); letter-spacing: 20px; pointer-events: none; z-index: 0;">E M P T Y</div>
+                <div style="overflow-x: auto;">
+                    <table style="position: relative; z-index: 1;">
+                        <thead><tr><th>Sender</th><th>Subject</th><th>Date</th></tr></thead>
+                        <tbody id="mailTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="mailDetailArea" style="display:none; flex: 1; background: rgba(10,10,10,0.98); flex-direction: column; position: absolute; top: 41px; left: 0; right: 0; bottom: 0; z-index: 10; padding: 25px; box-sizing: border-box;">
+                <button onclick="VoidOS.Apps.Mail.closeDetail()" class="btn" style="align-self: flex-start; margin-bottom: 20px; font-size: 11px; padding: 6px 15px;">&lt; Go Back</button>
+                <div style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 20px;">
+                    <div style="font-size: 18px; font-weight: bold; margin-bottom: 15px; color: var(--color-primary);" id="md-subject"></div>
+                    <div style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 5px;"><strong>Sender:</strong> <span id="md-from"></span></div>
+                    <div style="font-size: 12px; color: var(--color-text-muted); margin-bottom: 5px;"><strong>Recipient:</strong> <span id="md-to"></span></div>
+                    <div style="font-size: 12px; color: var(--color-text-muted);"><strong>Date:</strong> <span id="md-date"></span></div>
+                </div>
+                <div id="md-body" style="font-size: 13px; line-height: 1.8; white-space: pre-line; overflow-y: auto; text-align: justify; word-break: break-word;"></div>
+            </div>
+        </div>
 
-    <p>The primary anomalous aspect of SCP-7840 is the radio signals emanating from the region, which can only be detected by the Foundation's High-Frequency Deep Space Listening Devices (HF-DSLD). These signals are not in a language the human brain can process; rather, they are sound waves that translate directly into the listener's mind as "static hum and a profound sense of loneliness."</p>
+        <div id="reportsContainer">
+            <!-- Reports will be dynamically generated here by JS -->
+        </div>
 
-</main>
-</div>
+    </main>
 
-<footer id="footer">
-    <div id="footer-inner"></div>
-</footer>
+    <script>
+        // --- 1. CONFIGURATION & DATA ---
+        const CONFIG = {
+            pin: 'NzgwNA==', // Base64 for 7804
+            images: {
+                banner: 'voidbanner.jpg',
+                mountain: 'mountain2.jpg',
+                building: 'building.jpg',
+                cave: 'cave.jpg',
+                ready: 'ready2.jpg',
+                fallback: 'https://placehold.co/800x400/222/555?text=IMAGE_NOT_FOUND'
+            }
+        };
 
+        const FILE_SYSTEM = {
+            '/': [ { type: 'folder', name: 'Documents', icon: 'document.png', path: '/Documents' } ],
+            '/Documents': [
+                { type: 'pdf', name: 'CLASSIFIED_REPORT.pdf', date: 'UNKNOWN', id: 'report1', locked: true }
+            ]
+        };
+
+        const REPORT_DATA = {
+            report1: { 
+                title: "CLASSIFIED REPORT", 
+                docName: "CLASSIFIED_REPORT.pdf", 
+                img: CONFIG.images.banner, 
+                text: "RESTRICTED ACCESS. ENTER PIN TO DECRYPT CONTENTS.", 
+                secText: "CLASSIFIED DETAILS:\n\nEntity anomaly detected in Sector 4. Immediate containment protocol breached. All personnel are advised to evacuate immediately. The integrity of the main core is failing.",
+                level: "4",
+                locked: true
+            }
+        };
+
+        // --- 2. GLOBAL NAMESPACE (VoidOS) ---
+        const VoidOS = {
+            state: {
+                sessionStartTime: null,
+                mailReceived: false,
+                currentExplorerPath: '/',
+                highestZIndex: 200,
+                clockInterval: null
+            },
+
+            Boot: {
+                init: () => {
+                    VoidOS.UI.preventInspection();
+                    VoidOS.Apps.Reports.generateDOM();
+                    VoidOS.UI.initBackgroundEffects();
+                    
+                    if (localStorage.getItem('voidMailReceived') === 'true') {
+                        VoidOS.state.mailReceived = true;
+                        VoidOS.Apps.Mail.addEntry("EVACUATE THE FACILITY", "truidel@logistics.net", "03/11/20██", true);
+                    }
+                    
+                    VoidOS.Boot.simulateLoading();
+                },
+                simulateLoading: () => {
+                    const barCharsEl = document.getElementById('barChars');
+                    const spaceCharsEl = document.getElementById('spaceChars');
+                    const totalWidth = 22; let currentWidth = 0;
+                    spaceCharsEl.innerText = ' '.repeat(totalWidth);
+                    
+                    const progressInterval = setInterval(() => {
+                        currentWidth += 11; 
+                        if (currentWidth >= totalWidth) {
+                            currentWidth = totalWidth;
+                            barCharsEl.innerText = '#'.repeat(currentWidth);
+                            spaceCharsEl.innerText = ' '.repeat(totalWidth - currentWidth);
+                            clearInterval(progressInterval);
+                            VoidOS.Boot.transitionToLogin();
+                        } else {
+                            barCharsEl.innerText = '#'.repeat(currentWidth);
+                            spaceCharsEl.innerText = ' '.repeat(totalWidth - currentWidth);
+                        }
+                    }, 50);
+                },
+                transitionToLogin: () => {
+                    const loader = document.getElementById('loadingBox');
+                    const noise = document.getElementById('noiseCanvas');
+                    const loginBox = document.getElementById('loginBox');
+                    const logo = document.getElementById('logo');
+
+                    loader.style.opacity = '0';
+                    noise.style.opacity = '0.05'; 
+                    
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        logo.style.opacity = "0.3";
+                        loginBox.style.display = 'flex';
+                        setTimeout(() => { loginBox.style.opacity = '1'; loginBox.style.transform = 'scale(1)'; }, 50);
+                    }, 300);
+                },
+                login: () => {
+                    document.getElementById('loginBox').style.opacity = "0";
+                    VoidOS.System.startServices(); 
+                    setTimeout(() => {
+                        document.getElementById('loginBox').style.display = "none";
+                        const desktop = document.getElementById('desktopEnvironment');
+                        desktop.style.display = "flex";
+                        setTimeout(() => { desktop.style.opacity = "1"; VoidOS.Windows.initDraggable(); VoidOS.Windows.open('neofetchPanel'); }, 50);
+                    }, 300);
+                },
+                powerOff: () => {
+                    VoidOS.UI.hidePopups();
+                    document.getElementById('desktopEnvironment').style.opacity = "0";
+                    setTimeout(() => {
+                        document.getElementById('desktopEnvironment').style.display = "none";
+                        VoidOS.Boot.resetToLogin(false); 
+                    }, 300);
+                },
+                sleep: () => {
+                    VoidOS.UI.hidePopups();
+                    document.getElementById('desktopEnvironment').style.opacity = "0";
+                    setTimeout(() => {
+                        document.getElementById('desktopEnvironment').style.display = "none";
+                        VoidOS.Boot.resetToLogin(true); 
+                    }, 300);
+                },
+                disconnect: () => {
+                    VoidOS.UI.hidePopups();
+                    document.getElementById('desktopEnvironment').style.opacity = "0";
+                    document.getElementById('noiseCanvas').style.opacity = "0.25";
+
+                    setTimeout(() => {
+                        document.getElementById('desktopEnvironment').style.display = "none";
+                        
+                        const lt = document.getElementById('loadingTitle');
+                        lt.innerText = "NETWORK CONNECTION LOST";
+                        lt.style.color = "var(--color-danger)";
+                        document.getElementById('progressBar').style.color = "var(--color-danger)";
+                        document.getElementById('barChars').innerText = "######################";
+                        document.getElementById('spaceChars').innerText = "";
+                        document.getElementById('barChars').classList.add('blinking-hash');
+                        
+                        const recBtn = document.getElementById('reconnectBtn');
+                        recBtn.style.display = "block";
+                        recBtn.onclick = VoidOS.Boot.reconnect;
+                        
+                        const lb = document.getElementById('loadingBox');
+                        lb.style.display = "flex";
+                        setTimeout(() => { lb.style.opacity = "1"; }, 50);
+                    }, 300);
+                },
+                reconnect: () => {
+                    const lb = document.getElementById('loadingBox');
+                    lb.style.opacity = "0";
+                    setTimeout(() => {
+                        lb.style.display = "none";
+                        const lt = document.getElementById('loadingTitle');
+                        lt.innerText = "CONNECTING TO SERVER";
+                        lt.style.color = "var(--color-primary)";
+                        document.getElementById('progressBar').style.color = "var(--color-primary)";
+                        document.getElementById('barChars').classList.remove('blinking-hash');
+                        document.getElementById('reconnectBtn').style.display = "none";
+                        
+                        document.getElementById('noiseCanvas').style.opacity = "0.05";
+                        
+                        const de = document.getElementById('desktopEnvironment');
+                        de.style.display = "flex";
+                        setTimeout(() => { de.style.opacity = "1"; }, 50);
+                    }, 300);
+                },
+                resetToLogin: (keepSession) => {
+                    const loginBox = document.getElementById('loginBox');
+                    const fullForm = document.getElementById('fullLoginForm');
+                    const mainBtn = document.getElementById('mainActionBtn');
+                    fullForm.style.display = keepSession ? "none" : "block";
+                    document.getElementById('sessionOnlyForm').style.display = keepSession ? "block" : "none";
+                    mainBtn.innerText = keepSession ? "LOG IN" : "LOGIN";
+                    loginBox.style.display = "flex";
+                    
+                    document.querySelectorAll('.app-window, .report-window').forEach(win => {
+                        win.style.display = "none";
+                        win.classList.remove('tv-on', 'tv-off');
+                        win.style.opacity = "0";
+                    });
+                    
+                    setTimeout(() => { loginBox.style.opacity = "1"; loginBox.style.transform = 'scale(1)'; }, 50);
+                }
+            },
+
+            System: {
+                startServices: () => {
+                    VoidOS.state.sessionStartTime = new Date().getTime();
+                    document.getElementById('nf-res').innerText = window.screen.width + "x" + window.screen.height;
+
+                    fetch('https://api.ipify.org?format=json').then(res => res.json())
+                        .then(data => { document.getElementById('nf-ip').innerText = data.ip; })
+                        .catch(() => { document.getElementById('nf-ip').innerText = "192.168.1.104"; });
+
+                    if(!VoidOS.state.clockInterval) {
+                        VoidOS.state.clockInterval = setInterval(VoidOS.System.updateClock, 1000);
+                    }
+                    VoidOS.System.updateClock();
+                },
+                updateClock: () => {
+                    const now = new Date();
+                    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                    
+                    document.getElementById('clockWidget').innerText = `${now.getDate()} ${months[now.getMonth()]} ${days[now.getDay()]}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                    if(VoidOS.state.sessionStartTime) {
+                        const diff = now.getTime() - VoidOS.state.sessionStartTime;
+                        const [d, h, m, s] = [
+                            Math.floor(diff / 86400000), Math.floor((diff / 3600000) % 24),
+                            Math.floor((diff / 60000) % 60), Math.floor((diff / 1000) % 60)
+                        ];
+                        document.getElementById('nf-uptime').innerText = `${d} Days, ${h} Hours, ${m} Minutes, ${s} Seconds`;
+                        
+                        // Mail trigger after 60s
+                        if (diff >= 60000 && !VoidOS.state.mailReceived) {
+                            VoidOS.Apps.Mail.receive();
+                        }
+                    }
+                }
+            },
+
+            Windows: {
+                open: (id, arg) => {
+                    const win = document.getElementById(id);
+                    if (!win) return;
+                    
+                    VoidOS.state.highestZIndex++;
+                    win.style.zIndex = VoidOS.state.highestZIndex;
+
+                    const isAlreadyOpen = win.style.display === "flex";
+
+                    if(id === 'fileExplorer') {
+                        if (!isAlreadyOpen || VoidOS.state.currentExplorerPath !== arg) {
+                            VoidOS.state.currentExplorerPath = arg || '/';
+                            VoidOS.Apps.Explorer.render();
+                        }
+                    }
+                    
+                    if(!isAlreadyOpen) {
+                        if(!win.classList.contains('report-window') && id !== 'neofetchPanel') {
+                            win.style.transform = 'translate(-50%, -50%) scale(0.95)';
+                            win.style.left = '50%';
+                            win.style.top = '50%';
+                        }
+                        win.style.display = "flex";
+                        win.classList.remove('tv-off');
+                        void win.offsetWidth;
+                        win.classList.add('tv-on');
+                    }
+                },
+                close: (id) => {
+                    const win = document.getElementById(id);
+                    if (!win) return;
+                    win.classList.remove('tv-on'); 
+                    win.classList.add('tv-off'); 
+                    setTimeout(() => { 
+                        win.style.display = "none"; 
+                        win.classList.remove('tv-off'); 
+                        if(id === 'fileExplorer') {
+                            document.querySelectorAll('.report-window').forEach(w => {
+                                if (w.style.display !== 'flex') return;
+                                w.classList.remove('tv-on'); w.classList.add('tv-off');
+                                setTimeout(()=> { w.style.display = "none"; w.classList.remove('tv-off'); }, 200);
+                            });
+                        }
+                    }, 200); 
+                },
+                bringToFront: (e) => {
+                    const win = e.target.closest('.app-window, .report-window');
+                    if (win) {
+                        VoidOS.state.highestZIndex++;
+                        win.style.zIndex = VoidOS.state.highestZIndex;
+                    }
+                },
+                initDraggable: () => {
+                    const makeDraggable = (element, handle) => {
+                        if (!handle) return;
+                        
+                        element.addEventListener('mousedown', VoidOS.Windows.bringToFront);
+                        element.addEventListener('touchstart', VoidOS.Windows.bringToFront, { passive: true });
+                        
+                        handle.onmousedown = dragStart;
+                        handle.ontouchstart = dragStart;
+
+                        let offsetX = 0, offsetY = 0;
+
+                        function dragStart(e) {
+                            if (e.target.closest('.control-btn')) return;
+                            VoidOS.Windows.bringToFront({target: element});
+                            
+                            e = e || window.event;
+                            let startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                            let startY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+                            element.style.animation = 'none';
+                            element.classList.remove('tv-on');
+
+                            let rect = element.getBoundingClientRect();
+                            if (!element.style.width) element.style.width = rect.width + 'px'; 
+                            
+                            element.style.transform = 'none';
+                            element.style.left = rect.left + 'px';
+                            element.style.top = rect.top + 'px';
+                            element.style.right = 'auto'; 
+                            element.style.bottom = 'auto';
+
+                            offsetX = startX - rect.left;
+                            offsetY = startY - rect.top;
+
+                            document.onmouseup = dragEnd;
+                            document.onmousemove = drag;
+                            document.ontouchend = dragEnd;
+                            document.ontouchmove = drag;
+                        }
+
+                        function drag(e) {
+                            e = e || window.event;
+                            let currentX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                            let currentY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+                            
+                            element.style.left = (currentX - offsetX) + "px";
+                            element.style.top = (currentY - offsetY) + "px";
+                        }
+
+                        function dragEnd() {
+                            document.onmouseup = null; document.onmousemove = null;
+                            document.ontouchend = null; document.ontouchmove = null;
+                        }
+                    };
+
+                    document.querySelectorAll('.app-window, .report-window').forEach(win => {
+                        makeDraggable(win, win.querySelector('.window-header, .report-header'));
+                    });
+                }
+            },
+
+            Apps: {
+                toggleTerminal: () => {
+                    const term = document.getElementById('neofetchPanel');
+                    const icon = document.getElementById('taskbar-terminal-icon');
+                    if (term.style.display === "none" || term.classList.contains('tv-off')) {
+                        VoidOS.Windows.open('neofetchPanel');
+                        icon.classList.add('active-icon');
+                        icon.src = "https://img.icons8.com/ios-filled/50/4CAF50/console.png";
+                    } else {
+                        VoidOS.Windows.close('neofetchPanel');
+                        icon.classList.remove('active-icon');
+                        icon.src = "https://img.icons8.com/ios-filled/50/ffffff/console.png";
+                    }
+                },
+                
+                showError: (title, desc) => {
+                    document.getElementById('errorTitle').innerText = title;
+                    document.getElementById('errorDesc').innerHTML = desc;
+                    VoidOS.Windows.open('errorWindow');
+                },
+
+                Explorer: {
+                    render: () => {
+                        const { currentExplorerPath } = VoidOS.state;
+                        const titleEl = document.getElementById('explorerTitle');
+                        const addressEl = document.getElementById('explorerBreadcrumb');
+                        const contentEl = document.getElementById('explorerContent');
+
+                        const parts = currentExplorerPath.split('/').filter(p => p);
+                        titleEl.innerText = parts.length > 0 ? parts[parts.length - 1] : 'Root Directory';
+
+                        let breadcrumbHTML = `<span class="breadcrumb-item" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '/')">Root Directory</span>`;
+                        let buildPath = '';
+                        parts.forEach(part => {
+                            buildPath += '/' + part;
+                            breadcrumbHTML += `<span class="breadcrumb-sep">></span><span class="breadcrumb-item" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '${buildPath}')">${part}</span>`;
+                        });
+                        addressEl.innerHTML = breadcrumbHTML;
+
+                        const items = FILE_SYSTEM[currentExplorerPath] || [];
+                        
+                        if (currentExplorerPath === '/') {
+                            contentEl.style.padding = '20px';
+                            contentEl.innerHTML = `<div style="display: flex; gap: 15px; flex-wrap: wrap; width: 100%;">
+                                ${items.map(item => `
+                                    <div class="desktop-icon" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '${item.path}')" style="margin: 0;">
+                                        <img src="https://img.icons8.com/ios-filled/50/ffffff/${item.icon}" alt="Folder">
+                                        <span>${item.name}</span>
+                                    </div>
+                                `).join('')}
+                            </div>`;
+
+                            if (currentExplorerPath === '/') {
+                                contentEl.innerHTML += `
+                                    <div class="drives-wrapper">
+                                        <div style="font-size: 11px; color: var(--color-text-muted); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; margin-bottom: 10px; font-weight: bold; letter-spacing: 1px;">DRIVES AND DEVICES</div>
+                                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                                            <div class="drive-item">
+                                                <img src="https://img.icons8.com/ios-filled/50/ffffff/hdd.png" alt="HDD">
+                                                <div class="drive-info">
+                                                    <div class="drive-name">Local Disk (C:)</div>
+                                                    <div class="drive-bar-bg"><div class="drive-bar-fill" id="drive-c" style="width: 0%;"></div></div>
+                                                    <div class="drive-text">476 GB Used, 192 GB Free</div>
+                                                </div>
+                                            </div>
+                                            <div class="drive-item">
+                                                <img src="https://img.icons8.com/ios-filled/50/ffffff/hdd.png" alt="HDD">
+                                                <div class="drive-info">
+                                                    <div class="drive-name">Data Disk (D:)</div>
+                                                    <div class="drive-bar-bg"><div class="drive-bar-fill" id="drive-d" style="width: 0%;"></div></div>
+                                                    <div class="drive-text">1.38 TB Free, 1.81 TB Total</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                                requestAnimationFrame(() => {
+                                    setTimeout(() => {
+                                        if(document.getElementById('drive-c')) document.getElementById('drive-c').style.width = '71.2%'; 
+                                        if(document.getElementById('drive-d')) document.getElementById('drive-d').style.width = '23.7%'; 
+                                    }, 50);
+                                });
+                            }
+                        } else {
+                            contentEl.style.padding = '0';
+                            contentEl.innerHTML = `<div style="overflow-x: auto;"><table>
+                                <thead><tr><th>File Name</th><th>Date</th><th>Type</th></tr></thead>
+                                <tbody>
+                                    ${items.map(item => {
+                                        let iconClass = item.locked ? "file-icon-small lock-file-icon" : "file-icon-small";
+                                        let iconUrl = item.locked ? "https://img.icons8.com/ios-filled/30/ffffff/lock.png" : "https://img.icons8.com/ios-glyphs/30/ffffff/file-subtitles.png";
+                                        let rowStyle = item.broken ? "text-decoration: line-through; opacity: 0.5; color: var(--color-danger);" : "";
+                                        let clickAction = item.broken ? "VoidOS.Apps.showError('Access Error', 'Missing or corrupted file.<br><span style=\\'color: rgba(255,255,255,0.5); font-size: 11px;\\'>Content cannot be read or deleted from server.</span>')" : `VoidOS.Windows.open('${item.id}')`;
+                                        return `<tr onclick="${clickAction}" tabindex="0" role="button" style="${rowStyle}"><td><img src="${iconUrl}" alt="File Icon" class="${iconClass}">${item.name}</td><td>${item.date}</td><td>PDF Document</td></tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table></div>`;
+                        }
+                    }
+                },
+
+                System: {
+                    switchTab: (tabId, el) => {
+                        document.querySelectorAll('.sys-nav-item').forEach(item => item.classList.remove('active'));
+                        el.classList.add('active');
+                        document.querySelectorAll('.sys-section').forEach(sec => sec.classList.remove('active-sec'));
+                        document.getElementById(tabId).classList.add('active-sec');
+                    },
+                    openView: (viewType) => {
+                        document.getElementById('tesis-moduller').style.display = 'none';
+                        const v = document.getElementById(`tesis-${viewType}-view`);
+                        if(v) v.style.display = 'flex';
+                        if(viewType === 'finans') {
+                            setTimeout(() => {
+                                document.getElementById('fb-1').style.width = '100%';
+                                document.getElementById('fb-2').style.width = '63.4%';
+                                document.getElementById('fb-3').style.width = '28.2%';
+                            }, 50);
+                        }
+                    },
+                    closeViews: () => {
+                        document.getElementById('tesis-finans-view').style.display = 'none';
+                        document.getElementById('tesis-siparis-view').style.display = 'none';
+                        ['fb-1', 'fb-2', 'fb-3'].forEach(id => document.getElementById(id).style.width = '0%');
+                        document.getElementById('tesis-moduller').style.display = 'flex';
+                    },
+                    openDocSelector: () => {
+                        document.getElementById('belge-ana').style.display = 'none';
+                        document.getElementById('belge-form').style.display = 'none';
+                        document.getElementById('belge-tip-sec').style.display = 'flex';
+                    },
+                    openDocForm: (typeTitle) => {
+                        document.getElementById('belge-tip-sec').style.display = 'none';
+                        document.getElementById('scp-form-title').innerText = "CLASSIFIED // CREATING: " + typeTitle.toUpperCase();
+                        document.getElementById('belge-form').style.display = 'flex';
+                    },
+                    closeDocSelector: () => {
+                        document.getElementById('belge-tip-sec').style.display = 'none';
+                        document.getElementById('belge-form').style.display = 'none';
+                        document.getElementById('belge-ana').style.display = 'block';
+                    }
+                },
+
+                Mail: {
+                    open: () => {
+                        document.getElementById('mailBadge').style.display = 'none';
+                        VoidOS.Windows.open('mailWindow');
+                    },
+                    receive: () => {
+                        VoidOS.state.mailReceived = true;
+                        localStorage.setItem('voidMailReceived', 'true');
+                        VoidOS.UI.playSound();
+                        document.getElementById('mailBadge').style.display = 'block';
+                        VoidOS.Apps.Mail.addEntry("EVACUATE THE FACILITY", "truidel@logistics.net", "03/11/20██", false);
+                    },
+                    addEntry: (subject, from, date, isRead) => {
+                        document.getElementById('mailEmptyWatermark').style.display = 'none';
+                        const tbody = document.getElementById('mailTableBody');
+                        const tr = document.createElement('tr');
+                        tr.style.fontWeight = isRead ? "normal" : "bold";
+                        tr.setAttribute('tabindex', '0');
+                        tr.setAttribute('role', 'button');
+                        tr.innerHTML = `<td><img src="https://img.icons8.com/ios-filled/30/ffffff/new-post.png" alt="Mail" class="file-icon-small" style="opacity:1">${from}</td><td>${subject}</td><td>${date}</td>`;
+                        tr.onclick = function() {
+                            this.style.fontWeight = "normal";
+                            VoidOS.Apps.Mail.showDetail(subject, from, "construction.mo@████.org", date, "CRITICAL ALERT\n\nAll non-combat personnel must proceed to designated evacuation zones immediately. This is not a drill.\n\nSector 4 containment has failed.");
+                        };
+                        tbody.appendChild(tr);
+                    },
+                    showDetail: (subject, from, to, date, body) => {
+                        document.getElementById('md-subject').innerText = subject;
+                        document.getElementById('md-from').innerText = from;
+                        document.getElementById('md-to').innerText = to;
+                        document.getElementById('md-date').innerText = date;
+                        document.getElementById('md-body').innerText = body;
+                        document.getElementById('mailDetailArea').style.display = 'flex';
+                    },
+                    closeDetail: () => {
+                        document.getElementById('mailDetailArea').style.display = 'none';
+                    }
+                },
+
+                Reports: {
+                    generateDOM: () => {
+                        const container = document.getElementById('reportsContainer');
+                        for (const [id, data] of Object.entries(REPORT_DATA)) {
+                            const isLocked = data.locked;
+                            
+                            let bodyHTML = '';
+                            if (isLocked) {
+                                bodyHTML = `
+                                    <div class="document-body" id="body-${id}" style="overflow-y: hidden;">
+                                        <div class="restricted-overlay" id="overlay-${id}">
+                                            <div class="restricted-box">
+                                                <img src="https://img.icons8.com/ios-filled/100/ffffff/lock.png" alt="Locked" class="lock-icon" id="lockIcon-${id}">
+                                                <div class="restricted-text" id="lockText-${id}">ACCESS DENIED</div>
+                                                <input type="password" class="pin-input" id="pinInput-${id}" maxlength="4" placeholder="PIN" aria-label="Enter PIN" onkeyup="VoidOS.Apps.Reports.checkPin(event, '${id}')">
+                                            </div>
+                                        </div>
+                                        <div class="blurred-content" id="content-${id}">
+                                            <h1 class="main-title">${data.title}</h1>
+                                            <div class="document-text" id="sec-text-${id}">[ENCRYPTED DATA] Please enter password...</div>
+                                            <div class="document-banner" style="background-image: url('${data.img}'), url('${CONFIG.images.fallback}');"></div>
+                                            <div class="footer-section"><span>> DOCUMENT COPY // SECURITY LEVEL ${data.level || 'UNKNOWN'}</span><div class="stamp">CLASSIFIED ARCHIVE</div></div>
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                bodyHTML = `
+                                    <div class="document-body">
+                                        <h1 class="main-title">${data.title}</h1>
+                                        <div class="document-text">${data.text}</div>
+                                        <div class="document-banner" style="background-image: url('${data.img}'), url('${CONFIG.images.fallback}');"></div>
+                                        <div class="footer-section"><span>> DOCUMENT COPY</span><div class="stamp">CLASSIFIED ARCHIVE</div></div>
+                                    </div>
+                                `;
+                            }
+
+                            container.innerHTML += `
+                                <div id="${id}" class="report-window">
+                                    <div class="report-header">${data.docName} <button onclick="VoidOS.Windows.close('${id}')" class="control-btn btn-close" aria-label="Close">×</button></div>
+                                    ${bodyHTML}
+                                </div>
+                            `;
+                        }
+                    },
+                    checkPin: (event, id) => {
+                        const input = document.getElementById('pinInput-' + id);
+                        if (input.value.length === 4 || event.key === 'Enter') {
+                            const lockIcon = document.getElementById('lockIcon-' + id);
+                            
+                            if (btoa(input.value) === CONFIG.pin) {
+                                lockIcon.src = "https://img.icons8.com/ios-filled/100/4CAF50/unlock.png";
+                                const text = document.getElementById('lockText-' + id);
+                                text.innerText = "ACCESS GRANTED";
+                                text.style.color = "var(--color-success)";
+                                input.style.display = 'none';
+                                
+                                const docTextDiv = document.getElementById('sec-text-' + id);
+                                if(docTextDiv && REPORT_DATA[id] && REPORT_DATA[id].secText) {
+                                    docTextDiv.innerText = REPORT_DATA[id].secText;
+                                }
+
+                                const docBody = document.getElementById('body-' + id);
+                                if(docBody) docBody.style.overflowY = 'auto';
+                                
+                                setTimeout(() => {
+                                    const overlay = document.getElementById('overlay-' + id);
+                                    const content = document.getElementById('content-' + id);
+                                    overlay.style.opacity = '0';
+                                    content.style.filter = 'blur(0px)';
+                                    content.style.pointerEvents = 'auto';
+                                    content.style.userSelect = 'auto';
+                                    setTimeout(() => { overlay.style.display = 'none'; }, 500);
+                                }, 600);
+                            } else {
+                                lockIcon.src = "https://img.icons8.com/ios-filled/100/ff6666/lock.png";
+                                input.value = '';
+                                setTimeout(() => { lockIcon.src = "https://img.icons8.com/ios-filled/100/ffffff/lock.png"; }, 500);
+                            }
+                        }
+                    }
+                }
+            },
+
+            UI: {
+                preventInspection: () => {
+                    document.addEventListener('contextmenu', e => e.preventDefault());
+                    document.addEventListener('keydown', e => {
+                        if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 67))) {
+                            e.preventDefault();
+                        }
+                    });
+                },
+                playSound: () => {
+                    try {
+                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(600, ctx.currentTime); 
+                        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.1); 
+                        gain.gain.setValueAtTime(0, ctx.currentTime);
+                        gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(); osc.stop(ctx.currentTime + 0.5);
+                    } catch(e) {}
+                },
+                togglePopup: (id) => {
+                    const p = document.getElementById(id);
+                    const otherP = document.getElementById(id === 'networkPopup' ? 'volumePopup' : 'networkPopup');
+
+                    if (otherP.classList.contains('popup-on')) {
+                        otherP.classList.remove('popup-on');
+                        setTimeout(() => { otherP.style.display = 'none'; }, 200);
+                    }
+                    if (p.classList.contains('popup-on')) {
+                        p.classList.remove('popup-on');
+                        setTimeout(() => { p.style.display = 'none'; }, 200);
+                    } else {
+                        p.style.display = 'flex'; void p.offsetWidth; p.classList.add('popup-on');
+                    }
+                },
+                hidePopups: () => {
+                    ['networkPopup', 'volumePopup'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el.classList.contains('popup-on')) {
+                            el.classList.remove('popup-on');
+                            setTimeout(() => { el.style.display = 'none'; }, 200);
+                        }
+                    });
+                },
+                changeVolume: (val) => {
+                    document.getElementById('vol-percent').innerText = val + '%';
+                    const iconUrl = val > 0 ? "https://img.icons8.com/ios-filled/50/ffffff/high-volume.png" : "https://img.icons8.com/ios-filled/50/ffffff/no-audio--v1.png";
+                    document.getElementById('taskbar-vol-icon').src = iconUrl;
+                    document.getElementById('popup-vol-icon').src = iconUrl;
+                },
+                initBackgroundEffects: () => {
+                    // Close popups on outside click
+                    document.addEventListener('click', (e) => {
+                        if (!e.target.closest('#taskbar') && !e.target.closest('.taskbar-popup')) VoidOS.UI.hidePopups();
+                    });
+
+                    // Canvas Noise
+                    const nCtx = document.getElementById('noiseCanvas').getContext('2d');
+                    const resize = () => { nCtx.canvas.width = window.innerWidth; nCtx.canvas.height = window.innerHeight; };
+                    window.addEventListener('resize', resize); resize();
+                    const drawNoise = () => {
+                        const idata = nCtx.createImageData(nCtx.canvas.width, nCtx.canvas.height);
+                        const buffer32 = new Uint32Array(idata.data.buffer);
+                        for (let i = 0; i < buffer32.length; i++) buffer32[i] = Math.random() < 0.5 ? 0xff000000 : 0xffffffff;
+                        nCtx.putImageData(idata, 0, 0); requestAnimationFrame(drawNoise);
+                    }; drawNoise();
+
+                    // Canvas Glitch
+                    const gCtx = document.getElementById('glitchCanvas').getContext('2d');
+                    const resizeG = () => { gCtx.canvas.width = window.innerWidth; gCtx.canvas.height = window.innerHeight; };
+                    window.addEventListener('resize', resizeG); resizeG();
+                    const drawGlitch = (intensity) => {
+                        gCtx.clearRect(0, 0, gCtx.canvas.width, gCtx.canvas.height);
+                        if (intensity === 0) return;
+                        for (let i = 0; i < (intensity === 2 ? 50 : 25); i++) {
+                            const op = (Math.random() * 0.2 + 0.1).toFixed(2);
+                            gCtx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${op})` : `rgba(0,0,0,${op})`;
+                            gCtx.fillRect(Math.random() * gCtx.canvas.width, Math.random() * gCtx.canvas.height, Math.random() * (gCtx.canvas.width / 2) + 50, Math.random() * 20 + 5);
+                        }
+                    };
+
+                    // Flicker loop
+                    const applyFlicker = () => {
+                        const logo = document.getElementById('logo');
+                        const glitchEl = document.getElementById('glitchCanvas');
+                        const rng = Math.random();
+                        let nextOp = 0.3, glitchOp = 0, nextDelay = Math.random() * 2000 + 800;
+                        if (rng < 0.55) { nextOp = 0.3; glitchOp = 0; drawGlitch(0); }
+                        else if (rng < 0.90) { nextOp = (Math.random() * 0.05 + 0.01).toFixed(2); nextDelay = Math.random() * 250 + 100; glitchOp = (Math.random() * 0.3 + 0.2).toFixed(2); drawGlitch(1); }
+                        else { nextOp = 0; nextDelay = Math.random() * 200 + 50; glitchOp = 0.70; drawGlitch(2); }
+                        logo.style.opacity = nextOp; glitchEl.style.opacity = glitchOp;
+                        setTimeout(applyFlicker, nextDelay);
+                    };
+                    setTimeout(applyFlicker, 2000);
+                }
+            }
+        };
+
+        window.addEventListener('load', VoidOS.Boot.init);
+
+    </script>
 </body>
 </html>
