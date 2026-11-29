@@ -205,15 +205,17 @@
         @keyframes fadeScaleIn { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
         @keyframes fadeScaleOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.95); } }
 
-        .neofetch-content { padding: 20px; overflow: hidden; display: flex; gap: 25px; align-items: center; justify-content: center; }
+        .neofetch-content { padding: 25px; overflow: hidden; display: flex; gap: 25px; align-items: center; justify-content: center; }
+        .neofetch-ascii { display: flex; align-items: center; justify-content: center; flex: 1; }
         .neofetch-ascii pre {
-            margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 14px; 
+            margin: 0; font-family: var(--font-mono); font-size: 26px; line-height: 30px; 
             color: var(--color-primary); white-space: pre; font-weight: bold;
-            text-shadow: 0 0 8px rgba(207, 169, 101, 0.5);
+            text-shadow: 0 0 12px rgba(207, 169, 101, 0.5);
+            text-align: center;
         }
         .neofetch-info {
             font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: #fff; white-space: nowrap;
-            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.2); flex-shrink: 0;
         }
         .nf-key { color: var(--color-primary); font-weight: bold; margin-right: 5px; text-shadow: 0 0 5px rgba(207, 169, 101, 0.4); }
 
