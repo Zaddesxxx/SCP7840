@@ -674,4 +674,657 @@
                     
                     if (localStorage.getItem('voidMailReceived') === 'true') {
                         VoidOS.state.mailReceived = true;
-                        VoidOS.Apps.Mail.addEntry("EVACUATE THE FACILITY", "truidel@logistics.net", "03/11/20██",
+                        VoidOS.Apps.Mail.addEntry("EVACUATE THE FACILITY", "truidel@logistics.net", "03/11/20██", true);
+                    }
+                    
+                    VoidOS.Boot.simulateLoading();
+                },
+                simulateLoading: () => {
+                    const barCharsEl = document.getElementById('barChars');
+                    const spaceCharsEl = document.getElementById('spaceChars');
+                    const totalWidth = 22; let currentWidth = 0;
+                    spaceCharsEl.innerText = ' '.repeat(totalWidth);
+                    
+                    const progressInterval = setInterval(() => {
+                        currentWidth += 11; 
+                        if (currentWidth >= totalWidth) {
+                            currentWidth = totalWidth;
+                            barCharsEl.innerText = '#'.repeat(currentWidth);
+                            spaceCharsEl.innerText = ' '.repeat(totalWidth - currentWidth);
+                            clearInterval(progressInterval);
+                            VoidOS.Boot.transitionToLogin();
+                        } else {
+                            barCharsEl.innerText = '#'.repeat(currentWidth);
+                            spaceCharsEl.innerText = ' '.repeat(totalWidth - currentWidth);
+                        }
+                    }, 50);
+                },
+                transitionToLogin: () => {
+                    const loader = document.getElementById('loadingBox');
+                    const noise = document.getElementById('noiseCanvas');
+                    const loginBox = document.getElementById('loginBox');
+                    const logo = document.getElementById('logo');
+
+                    loader.style.opacity = '0';
+                    noise.style.opacity = '0.05'; 
+                    
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        logo.style.opacity = "0.3";
+                        loginBox.style.display = 'flex';
+                        setTimeout(() => { loginBox.style.opacity = '1'; loginBox.style.transform = 'scale(1)'; }, 50);
+                    }, 300);
+                },
+                login: () => {
+                    document.getElementById('loginBox').style.opacity = "0";
+                    VoidOS.System.startServices(); 
+                    setTimeout(() => {
+                        document.getElementById('loginBox').style.display = "none";
+                        const desktop = document.getElementById('desktopEnvironment');
+                        desktop.style.display = "flex";
+                        setTimeout(() => { desktop.style.opacity = "1"; VoidOS.Windows.initDraggable(); VoidOS.Windows.open('neofetchPanel'); }, 50);
+                    }, 300);
+                },
+                powerOff: () => {
+                    VoidOS.UI.hidePopups();
+                    document.getElementById('desktopEnvironment').style.opacity = "0";
+                    setTimeout(() => {
+                        document.getElementById('desktopEnvironment').style.display = "none";
+                        VoidOS.Boot.resetToLogin(false); 
+                    }, 300);
+                },
+                sleep: () => {
+                    VoidOS.UI.hidePopups();
+                    document.getElementById('desktopEnvironment').style.opacity = "0";
+                    setTimeout(() => {
+                        document.getElementById('desktopEnvironment').style.display = "none";
+                        VoidOS.Boot.resetToLogin(true); 
+                    }, 300);
+                },
+                disconnect: () => {
+                    VoidOS.UI.hidePopups();
+                    document.getElementById('desktopEnvironment').style.opacity = "0";
+                    document.getElementById('noiseCanvas').style.opacity = "0.25";
+
+                    setTimeout(() => {
+                        document.getElementById('desktopEnvironment').style.display = "none";
+                        
+                        const lt = document.getElementById('loadingTitle');
+                        lt.innerText = "NETWORK CONNECTION LOST";
+                        lt.style.color = "var(--color-danger)";
+                        document.getElementById('progressBar').style.color = "var(--color-danger)";
+                        document.getElementById('barChars').innerText = "######################";
+                        document.getElementById('spaceChars').innerText = "";
+                        document.getElementById('barChars').classList.add('blinking-hash');
+                        
+                        const recBtn = document.getElementById('reconnectBtn');
+                        recBtn.style.display = "block";
+                        recBtn.onclick = VoidOS.Boot.reconnect;
+                        
+                        const lb = document.getElementById('loadingBox');
+                        lb.style.display = "flex";
+                        setTimeout(() => { lb.style.opacity = "1"; }, 50);
+                    }, 300);
+                },
+                reconnect: () => {
+                    const lb = document.getElementById('loadingBox');
+                    lb.style.opacity = "0";
+                    setTimeout(() => {
+                        lb.style.display = "none";
+                        const lt = document.getElementById('loadingTitle');
+                        lt.innerText = "CONNECTING TO SERVER";
+                        lt.style.color = "var(--color-primary)";
+                        document.getElementById('progressBar').style.color = "var(--color-primary)";
+                        document.getElementById('barChars').classList.remove('blinking-hash');
+                        document.getElementById('reconnectBtn').style.display = "none";
+                        
+                        document.getElementById('noiseCanvas').style.opacity = "0.05";
+                        
+                        const de = document.getElementById('desktopEnvironment');
+                        de.style.display = "flex";
+                        setTimeout(() => { de.style.opacity = "1"; }, 50);
+                    }, 300);
+                },
+                resetToLogin: (keepSession) => {
+                    const loginBox = document.getElementById('loginBox');
+                    const fullForm = document.getElementById('fullLoginForm');
+                    const mainBtn = document.getElementById('mainActionBtn');
+                    fullForm.style.display = keepSession ? "none" : "block";
+                    document.getElementById('sessionOnlyForm').style.display = keepSession ? "block" : "none";
+                    mainBtn.innerText = keepSession ? "LOG IN" : "LOGIN";
+                    loginBox.style.display = "flex";
+                    
+                    document.querySelectorAll('.app-window, .report-window').forEach(win => {
+                        win.style.display = "none";
+                        win.classList.remove('tv-on', 'tv-off');
+                        win.style.opacity = "0";
+                    });
+                    
+                    setTimeout(() => { loginBox.style.opacity = "1"; loginBox.style.transform = 'scale(1)'; }, 50);
+                }
+            },
+
+            System: {
+                startServices: () => {
+                    VoidOS.state.sessionStartTime = new Date().getTime();
+                    document.getElementById('nf-res').innerText = window.screen.width + "x" + window.screen.height;
+
+                    fetch('https://api.ipify.org?format=json').then(res => res.json())
+                        .then(data => { document.getElementById('nf-ip').innerText = data.ip; })
+                        .catch(() => { document.getElementById('nf-ip').innerText = "192.168.1.104"; });
+
+                    if(!VoidOS.state.clockInterval) {
+                        VoidOS.state.clockInterval = setInterval(VoidOS.System.updateClock, 1000);
+                    }
+                    VoidOS.System.updateClock();
+                },
+                updateClock: () => {
+                    const now = new Date();
+                    const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+                    
+                    document.getElementById('clockWidget').innerText = `${now.getDate()} ${months[now.getMonth()]} ${days[now.getDay()]}, ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                    if(VoidOS.state.sessionStartTime) {
+                        const diff = now.getTime() - VoidOS.state.sessionStartTime;
+                        const [d, h, m, s] = [
+                            Math.floor(diff / 86400000), Math.floor((diff / 3600000) % 24),
+                            Math.floor((diff / 60000) % 60), Math.floor((diff / 1000) % 60)
+                        ];
+                        document.getElementById('nf-uptime').innerText = `${d} Days, ${h} Hours, ${m} Minutes, ${s} Seconds`;
+                        
+                        // Mail trigger after 60s
+                        if (diff >= 60000 && !VoidOS.state.mailReceived) {
+                            VoidOS.Apps.Mail.receive();
+                        }
+                    }
+                }
+            },
+
+            Windows: {
+                open: (id, arg) => {
+                    const win = document.getElementById(id);
+                    if (!win) return;
+                    
+                    VoidOS.state.highestZIndex++;
+                    win.style.zIndex = VoidOS.state.highestZIndex;
+
+                    const isAlreadyOpen = win.style.display === "flex";
+
+                    if(id === 'fileExplorer') {
+                        if (!isAlreadyOpen || VoidOS.state.currentExplorerPath !== arg) {
+                            VoidOS.state.currentExplorerPath = arg || '/';
+                            VoidOS.Apps.Explorer.render();
+                        }
+                    }
+                    
+                    if(!isAlreadyOpen) {
+                        if(!win.classList.contains('report-window') && id !== 'neofetchPanel') {
+                            win.style.transform = 'translate(-50%, -50%) scale(0.95)';
+                            win.style.left = '50%';
+                            win.style.top = '50%';
+                        }
+                        win.style.display = "flex";
+                        win.classList.remove('tv-off');
+                        void win.offsetWidth;
+                        win.classList.add('tv-on');
+                    }
+                },
+                close: (id) => {
+                    const win = document.getElementById(id);
+                    if (!win) return;
+                    win.classList.remove('tv-on'); 
+                    win.classList.add('tv-off'); 
+                    setTimeout(() => { 
+                        win.style.display = "none"; 
+                        win.classList.remove('tv-off'); 
+                        if(id === 'fileExplorer') {
+                            document.querySelectorAll('.report-window').forEach(w => {
+                                if (w.style.display !== 'flex') return;
+                                w.classList.remove('tv-on'); w.classList.add('tv-off');
+                                setTimeout(()=> { w.style.display = "none"; w.classList.remove('tv-off'); }, 200);
+                            });
+                        }
+                    }, 200); 
+                },
+                bringToFront: (e) => {
+                    const win = e.target.closest('.app-window, .report-window');
+                    if (win) {
+                        VoidOS.state.highestZIndex++;
+                        win.style.zIndex = VoidOS.state.highestZIndex;
+                    }
+                },
+                initDraggable: () => {
+                    const makeDraggable = (element, handle) => {
+                        if (!handle) return;
+                        
+                        element.addEventListener('mousedown', VoidOS.Windows.bringToFront);
+                        element.addEventListener('touchstart', VoidOS.Windows.bringToFront, { passive: true });
+                        
+                        handle.onmousedown = dragStart;
+                        handle.ontouchstart = dragStart;
+
+                        let offsetX = 0, offsetY = 0;
+
+                        function dragStart(e) {
+                            if (e.target.closest('.control-btn')) return;
+                            VoidOS.Windows.bringToFront({target: element});
+                            
+                            e = e || window.event;
+                            let startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                            let startY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+                            element.style.animation = 'none';
+                            element.classList.remove('tv-on');
+
+                            let rect = element.getBoundingClientRect();
+                            if (!element.style.width) element.style.width = rect.width + 'px'; 
+                            
+                            element.style.transform = 'none';
+                            element.style.left = rect.left + 'px';
+                            element.style.top = rect.top + 'px';
+                            element.style.right = 'auto'; 
+                            element.style.bottom = 'auto';
+
+                            offsetX = startX - rect.left;
+                            offsetY = startY - rect.top;
+
+                            document.onmouseup = dragEnd;
+                            document.onmousemove = drag;
+                            document.ontouchend = dragEnd;
+                            document.ontouchmove = drag;
+                        }
+
+                        function drag(e) {
+                            e = e || window.event;
+                            let currentX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+                            let currentY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+                            
+                            element.style.left = (currentX - offsetX) + "px";
+                            element.style.top = (currentY - offsetY) + "px";
+                        }
+
+                        function dragEnd() {
+                            document.onmouseup = null; document.onmousemove = null;
+                            document.ontouchend = null; document.ontouchmove = null;
+                        }
+                    };
+
+                    document.querySelectorAll('.app-window, .report-window').forEach(win => {
+                        makeDraggable(win, win.querySelector('.window-header, .report-header'));
+                    });
+                }
+            },
+
+            Apps: {
+                toggleTerminal: () => {
+                    const term = document.getElementById('neofetchPanel');
+                    const icon = document.getElementById('taskbar-terminal-icon');
+                    if (term.style.display === "none" || term.classList.contains('tv-off')) {
+                        VoidOS.Windows.open('neofetchPanel');
+                        icon.classList.add('active-icon');
+                        icon.src = "https://img.icons8.com/ios-filled/50/4CAF50/console.png";
+                    } else {
+                        VoidOS.Windows.close('neofetchPanel');
+                        icon.classList.remove('active-icon');
+                        icon.src = "https://img.icons8.com/ios-filled/50/ffffff/console.png";
+                    }
+                },
+                
+                showError: (title, desc) => {
+                    document.getElementById('errorTitle').innerText = title;
+                    document.getElementById('errorDesc').innerHTML = desc;
+                    VoidOS.Windows.open('errorWindow');
+                },
+
+                Explorer: {
+                    render: () => {
+                        const { currentExplorerPath } = VoidOS.state;
+                        const titleEl = document.getElementById('explorerTitle');
+                        const addressEl = document.getElementById('explorerBreadcrumb');
+                        const contentEl = document.getElementById('explorerContent');
+
+                        const parts = currentExplorerPath.split('/').filter(p => p);
+                        titleEl.innerText = parts.length > 0 ? parts[parts.length - 1] : 'Root Directory';
+
+                        let breadcrumbHTML = `<span class="breadcrumb-item" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '/')">Root Directory</span>`;
+                        let buildPath = '';
+                        parts.forEach(part => {
+                            buildPath += '/' + part;
+                            breadcrumbHTML += `<span class="breadcrumb-sep">></span><span class="breadcrumb-item" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '${buildPath}')">${part}</span>`;
+                        });
+                        addressEl.innerHTML = breadcrumbHTML;
+
+                        const items = FILE_SYSTEM[currentExplorerPath] || [];
+                        
+                        if (currentExplorerPath === '/') {
+                            contentEl.style.padding = '20px';
+                            contentEl.innerHTML = `<div style="display: flex; gap: 15px; flex-wrap: wrap; width: 100%;">
+                                ${items.map(item => `
+                                    <div class="desktop-icon" tabindex="0" role="button" onclick="VoidOS.Windows.open('fileExplorer', '${item.path}')" style="margin: 0;">
+                                        <img src="https://img.icons8.com/ios-filled/50/ffffff/${item.icon}" alt="Folder">
+                                        <span>${item.name}</span>
+                                    </div>
+                                `).join('')}
+                            </div>`;
+
+                            if (currentExplorerPath === '/') {
+                                contentEl.innerHTML += `
+                                    <div class="drives-wrapper">
+                                        <div style="font-size: 11px; color: var(--color-text-muted); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 5px; margin-bottom: 10px; font-weight: bold; letter-spacing: 1px;">DRIVES AND DEVICES</div>
+                                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                                            <div class="drive-item">
+                                                <img src="https://img.icons8.com/ios-filled/50/ffffff/hdd.png" alt="HDD">
+                                                <div class="drive-info">
+                                                    <div class="drive-name">Local Disk (C:)</div>
+                                                    <div class="drive-bar-bg"><div class="drive-bar-fill" id="drive-c" style="width: 0%;"></div></div>
+                                                    <div class="drive-text">476 GB Used, 192 GB Free</div>
+                                                </div>
+                                            </div>
+                                            <div class="drive-item">
+                                                <img src="https://img.icons8.com/ios-filled/50/ffffff/hdd.png" alt="HDD">
+                                                <div class="drive-info">
+                                                    <div class="drive-name">Data Disk (D:)</div>
+                                                    <div class="drive-bar-bg"><div class="drive-bar-fill" id="drive-d" style="width: 0%;"></div></div>
+                                                    <div class="drive-text">1.38 TB Free, 1.81 TB Total</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                                requestAnimationFrame(() => {
+                                    setTimeout(() => {
+                                        if(document.getElementById('drive-c')) document.getElementById('drive-c').style.width = '71.2%'; 
+                                        if(document.getElementById('drive-d')) document.getElementById('drive-d').style.width = '23.7%'; 
+                                    }, 50);
+                                });
+                            }
+                        } else {
+                            contentEl.style.padding = '0';
+                            contentEl.innerHTML = `<div style="overflow-x: auto;"><table>
+                                <thead><tr><th>File Name</th><th>Date</th><th>Type</th></tr></thead>
+                                <tbody>
+                                    ${items.map(item => {
+                                        let iconClass = item.locked ? "file-icon-small lock-file-icon" : "file-icon-small";
+                                        let iconUrl = item.locked ? "https://img.icons8.com/ios-filled/30/ffffff/lock.png" : "https://img.icons8.com/ios-glyphs/30/ffffff/file-subtitles.png";
+                                        let rowStyle = item.broken ? "text-decoration: line-through; opacity: 0.5; color: var(--color-danger);" : "";
+                                        let clickAction = item.broken ? "VoidOS.Apps.showError('Access Error', 'Missing or corrupted file.<br><span style=\\'color: rgba(255,255,255,0.5); font-size: 11px;\\'>Content cannot be read or deleted from server.</span>')" : `VoidOS.Windows.open('${item.id}')`;
+                                        return `<tr onclick="${clickAction}" tabindex="0" role="button" style="${rowStyle}"><td><img src="${iconUrl}" alt="File Icon" class="${iconClass}">${item.name}</td><td>${item.date}</td><td>PDF Document</td></tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table></div>`;
+                        }
+                    }
+                },
+
+                System: {
+                    switchTab: (tabId, el) => {
+                        document.querySelectorAll('.sys-nav-item').forEach(item => item.classList.remove('active'));
+                        el.classList.add('active');
+                        document.querySelectorAll('.sys-section').forEach(sec => sec.classList.remove('active-sec'));
+                        document.getElementById(tabId).classList.add('active-sec');
+                    },
+                    openView: (viewType) => {
+                        document.getElementById('tesis-moduller').style.display = 'none';
+                        const v = document.getElementById(`tesis-${viewType}-view`);
+                        if(v) v.style.display = 'flex';
+                        if(viewType === 'finans') {
+                            setTimeout(() => {
+                                document.getElementById('fb-1').style.width = '100%';
+                                document.getElementById('fb-2').style.width = '63.4%';
+                                document.getElementById('fb-3').style.width = '28.2%';
+                            }, 50);
+                        }
+                    },
+                    closeViews: () => {
+                        document.getElementById('tesis-finans-view').style.display = 'none';
+                        document.getElementById('tesis-siparis-view').style.display = 'none';
+                        ['fb-1', 'fb-2', 'fb-3'].forEach(id => document.getElementById(id).style.width = '0%');
+                        document.getElementById('tesis-moduller').style.display = 'flex';
+                    },
+                    openDocSelector: () => {
+                        document.getElementById('belge-ana').style.display = 'none';
+                        document.getElementById('belge-form').style.display = 'none';
+                        document.getElementById('belge-tip-sec').style.display = 'flex';
+                    },
+                    openDocForm: (typeTitle) => {
+                        document.getElementById('belge-tip-sec').style.display = 'none';
+                        document.getElementById('scp-form-title').innerText = "CLASSIFIED // CREATING: " + typeTitle.toUpperCase();
+                        document.getElementById('belge-form').style.display = 'flex';
+                    },
+                    closeDocSelector: () => {
+                        document.getElementById('belge-tip-sec').style.display = 'none';
+                        document.getElementById('belge-form').style.display = 'none';
+                        document.getElementById('belge-ana').style.display = 'block';
+                    }
+                },
+
+                Mail: {
+                    open: () => {
+                        document.getElementById('mailBadge').style.display = 'none';
+                        VoidOS.Windows.open('mailWindow');
+                    },
+                    receive: () => {
+                        VoidOS.state.mailReceived = true;
+                        localStorage.setItem('voidMailReceived', 'true');
+                        VoidOS.UI.playSound();
+                        document.getElementById('mailBadge').style.display = 'block';
+                        VoidOS.Apps.Mail.addEntry("EVACUATE THE FACILITY", "truidel@logistics.net", "03/11/20██", false);
+                    },
+                    addEntry: (subject, from, date, isRead) => {
+                        document.getElementById('mailEmptyWatermark').style.display = 'none';
+                        const tbody = document.getElementById('mailTableBody');
+                        const tr = document.createElement('tr');
+                        tr.style.fontWeight = isRead ? "normal" : "bold";
+                        tr.setAttribute('tabindex', '0');
+                        tr.setAttribute('role', 'button');
+                        tr.innerHTML = `<td><img src="https://img.icons8.com/ios-filled/30/ffffff/new-post.png" alt="Mail" class="file-icon-small" style="opacity:1">${from}</td><td>${subject}</td><td>${date}</td>`;
+                        tr.onclick = function() {
+                            this.style.fontWeight = "normal";
+                            VoidOS.Apps.Mail.showDetail(subject, from, "construction.mo@████.org", date, "CRITICAL ALERT\n\nAll non-combat personnel must proceed to designated evacuation zones immediately. This is not a drill.\n\nSector 4 containment has failed.");
+                        };
+                        tbody.appendChild(tr);
+                    },
+                    showDetail: (subject, from, to, date, body) => {
+                        document.getElementById('md-subject').innerText = subject;
+                        document.getElementById('md-from').innerText = from;
+                        document.getElementById('md-to').innerText = to;
+                        document.getElementById('md-date').innerText = date;
+                        document.getElementById('md-body').innerText = body;
+                        document.getElementById('mailDetailArea').style.display = 'flex';
+                    },
+                    closeDetail: () => {
+                        document.getElementById('mailDetailArea').style.display = 'none';
+                    }
+                },
+
+                Reports: {
+                    generateDOM: () => {
+                        const container = document.getElementById('reportsContainer');
+                        for (const [id, data] of Object.entries(REPORT_DATA)) {
+                            const isLocked = data.locked;
+                            
+                            let bodyHTML = '';
+                            if (isLocked) {
+                                bodyHTML = `
+                                    <div class="document-body" id="body-${id}" style="overflow-y: hidden;">
+                                        <div class="restricted-overlay" id="overlay-${id}">
+                                            <div class="restricted-box">
+                                                <img src="https://img.icons8.com/ios-filled/100/ffffff/lock.png" alt="Locked" class="lock-icon" id="lockIcon-${id}">
+                                                <div class="restricted-text" id="lockText-${id}">ACCESS DENIED</div>
+                                                <input type="password" class="pin-input" id="pinInput-${id}" maxlength="4" placeholder="PIN" aria-label="Enter PIN" onkeyup="VoidOS.Apps.Reports.checkPin(event, '${id}')">
+                                            </div>
+                                        </div>
+                                        <div class="blurred-content" id="content-${id}">
+                                            <h1 class="main-title">${data.title}</h1>
+                                            <div class="document-text" id="sec-text-${id}">[ENCRYPTED DATA] Please enter password...</div>
+                                            <div class="document-banner" style="background-image: url('${data.img}'), url('${CONFIG.images.fallback}');"></div>
+                                            <div class="footer-section"><span>> DOCUMENT COPY // SECURITY LEVEL ${data.level || 'UNKNOWN'}</span><div class="stamp">CLASSIFIED ARCHIVE</div></div>
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                bodyHTML = `
+                                    <div class="document-body">
+                                        <h1 class="main-title">${data.title}</h1>
+                                        <div class="document-text">${data.text}</div>
+                                        <div class="document-banner" style="background-image: url('${data.img}'), url('${CONFIG.images.fallback}');"></div>
+                                        <div class="footer-section"><span>> DOCUMENT COPY</span><div class="stamp">CLASSIFIED ARCHIVE</div></div>
+                                    </div>
+                                `;
+                            }
+
+                            container.innerHTML += `
+                                <div id="${id}" class="report-window">
+                                    <div class="report-header">${data.docName} <button onclick="VoidOS.Windows.close('${id}')" class="control-btn btn-close" aria-label="Close">×</button></div>
+                                    ${bodyHTML}
+                                </div>
+                            `;
+                        }
+                    },
+                    checkPin: (event, id) => {
+                        const input = document.getElementById('pinInput-' + id);
+                        if (input.value.length === 4 || event.key === 'Enter') {
+                            const lockIcon = document.getElementById('lockIcon-' + id);
+                            
+                            if (btoa(input.value) === CONFIG.pin) {
+                                lockIcon.src = "https://img.icons8.com/ios-filled/100/4CAF50/unlock.png";
+                                const text = document.getElementById('lockText-' + id);
+                                text.innerText = "ACCESS GRANTED";
+                                text.style.color = "var(--color-success)";
+                                input.style.display = 'none';
+                                
+                                const docTextDiv = document.getElementById('sec-text-' + id);
+                                if(docTextDiv && REPORT_DATA[id] && REPORT_DATA[id].secText) {
+                                    docTextDiv.innerText = REPORT_DATA[id].secText;
+                                }
+
+                                const docBody = document.getElementById('body-' + id);
+                                if(docBody) docBody.style.overflowY = 'auto';
+                                
+                                setTimeout(() => {
+                                    const overlay = document.getElementById('overlay-' + id);
+                                    const content = document.getElementById('content-' + id);
+                                    overlay.style.opacity = '0';
+                                    content.style.filter = 'blur(0px)';
+                                    content.style.pointerEvents = 'auto';
+                                    content.style.userSelect = 'auto';
+                                    setTimeout(() => { overlay.style.display = 'none'; }, 500);
+                                }, 600);
+                            } else {
+                                lockIcon.src = "https://img.icons8.com/ios-filled/100/ff6666/lock.png";
+                                input.value = '';
+                                setTimeout(() => { lockIcon.src = "https://img.icons8.com/ios-filled/100/ffffff/lock.png"; }, 500);
+                            }
+                        }
+                    }
+                }
+            },
+
+            UI: {
+                preventInspection: () => {
+                    document.addEventListener('contextmenu', e => e.preventDefault());
+                    document.addEventListener('keydown', e => {
+                        if (e.keyCode === 123 || (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 67))) {
+                            e.preventDefault();
+                        }
+                    });
+                },
+                playSound: () => {
+                    try {
+                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(600, ctx.currentTime); 
+                        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.1); 
+                        gain.gain.setValueAtTime(0, ctx.currentTime);
+                        gain.gain.linearRampToValueAtTime(0.2, ctx.currentTime + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+                        osc.connect(gain); gain.connect(ctx.destination);
+                        osc.start(); osc.stop(ctx.currentTime + 0.5);
+                    } catch(e) {}
+                },
+                togglePopup: (id) => {
+                    const p = document.getElementById(id);
+                    const otherP = document.getElementById(id === 'networkPopup' ? 'volumePopup' : 'networkPopup');
+
+                    if (otherP.classList.contains('popup-on')) {
+                        otherP.classList.remove('popup-on');
+                        setTimeout(() => { otherP.style.display = 'none'; }, 200);
+                    }
+                    if (p.classList.contains('popup-on')) {
+                        p.classList.remove('popup-on');
+                        setTimeout(() => { p.style.display = 'none'; }, 200);
+                    } else {
+                        p.style.display = 'flex'; void p.offsetWidth; p.classList.add('popup-on');
+                    }
+                },
+                hidePopups: () => {
+                    ['networkPopup', 'volumePopup'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el.classList.contains('popup-on')) {
+                            el.classList.remove('popup-on');
+                            setTimeout(() => { el.style.display = 'none'; }, 200);
+                        }
+                    });
+                },
+                changeVolume: (val) => {
+                    document.getElementById('vol-percent').innerText = val + '%';
+                    const iconUrl = val > 0 ? "https://img.icons8.com/ios-filled/50/ffffff/high-volume.png" : "https://img.icons8.com/ios-filled/50/ffffff/no-audio--v1.png";
+                    document.getElementById('taskbar-vol-icon').src = iconUrl;
+                    document.getElementById('popup-vol-icon').src = iconUrl;
+                },
+                initBackgroundEffects: () => {
+                    // Close popups on outside click
+                    document.addEventListener('click', (e) => {
+                        if (!e.target.closest('#taskbar') && !e.target.closest('.taskbar-popup')) VoidOS.UI.hidePopups();
+                    });
+
+                    // Canvas Noise
+                    const nCtx = document.getElementById('noiseCanvas').getContext('2d');
+                    const resize = () => { nCtx.canvas.width = window.innerWidth; nCtx.canvas.height = window.innerHeight; };
+                    window.addEventListener('resize', resize); resize();
+                    const drawNoise = () => {
+                        const idata = nCtx.createImageData(nCtx.canvas.width, nCtx.canvas.height);
+                        const buffer32 = new Uint32Array(idata.data.buffer);
+                        for (let i = 0; i < buffer32.length; i++) buffer32[i] = Math.random() < 0.5 ? 0xff000000 : 0xffffffff;
+                        nCtx.putImageData(idata, 0, 0); requestAnimationFrame(drawNoise);
+                    }; drawNoise();
+
+                    // Canvas Glitch
+                    const gCtx = document.getElementById('glitchCanvas').getContext('2d');
+                    const resizeG = () => { gCtx.canvas.width = window.innerWidth; gCtx.canvas.height = window.innerHeight; };
+                    window.addEventListener('resize', resizeG); resizeG();
+                    const drawGlitch = (intensity) => {
+                        gCtx.clearRect(0, 0, gCtx.canvas.width, gCtx.canvas.height);
+                        if (intensity === 0) return;
+                        for (let i = 0; i < (intensity === 2 ? 50 : 25); i++) {
+                            const op = (Math.random() * 0.2 + 0.1).toFixed(2);
+                            gCtx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${op})` : `rgba(0,0,0,${op})`;
+                            gCtx.fillRect(Math.random() * gCtx.canvas.width, Math.random() * gCtx.canvas.height, Math.random() * (gCtx.canvas.width / 2) + 50, Math.random() * 20 + 5);
+                        }
+                    };
+
+                    // Flicker loop
+                    const applyFlicker = () => {
+                        const logo = document.getElementById('logo');
+                        const glitchEl = document.getElementById('glitchCanvas');
+                        const rng = Math.random();
+                        let nextOp = 0.3, glitchOp = 0, nextDelay = Math.random() * 2000 + 800;
+                        if (rng < 0.55) { nextOp = 0.3; glitchOp = 0; drawGlitch(0); }
+                        else if (rng < 0.90) { nextOp = (Math.random() * 0.05 + 0.01).toFixed(2); nextDelay = Math.random() * 250 + 100; glitchOp = (Math.random() * 0.3 + 0.2).toFixed(2); drawGlitch(1); }
+                        else { nextOp = 0; nextDelay = Math.random() * 200 + 50; glitchOp = 0.70; drawGlitch(2); }
+                        logo.style.opacity = nextOp; glitchEl.style.opacity = glitchOp;
+                        setTimeout(applyFlicker, nextDelay);
+                    };
+                    setTimeout(applyFlicker, 2000);
+                }
+            }
+        };
+
+        window.addEventListener('load', VoidOS.Boot.init);
+
+    </script>
+</body>
+</html>
